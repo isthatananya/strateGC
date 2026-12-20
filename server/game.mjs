@@ -1,5 +1,6 @@
 import { createHash, randomInt, randomUUID } from 'node:crypto'
 import { violation } from './moderation.mjs'
+import { isQuestion, missionFor, score } from './challenges.mjs'
 import { rooms, respond, suggestions } from './scenes.mjs'
 
 export const TTL = 24*60*60*1000
@@ -140,6 +141,7 @@ function speak(g,m,body,now){
     return
   }
   const latest={id:uniqueId(),from:m.actor,text,replyTo:body.replyTo||null,at:now,reactions:{}}
+  if(!m.questioned&&isQuestion(g,m,room,latest))m.questioned=true
   g.messages.push(latest)
   g.turn++; m.sent=(m.sent||0)+1; m.last=now
   const botIds=bots(g)
@@ -182,6 +184,12 @@ export function act(g,user,body,now=Date.now()){
       g.members=g.members.filter(x=>x!==m)
       break
     case 'send':speak(g,m,body,now);break
+    case 'predict':
+      check(g.phase==='chat','Predictions close when voting begins.',409)
+      check(!m.prediction,'Your prediction is already locked.',409)
+      check(profiles(g).includes(body.target),'Pick a member of this chat.')
+      m.prediction=body.target
+      break
     case 'react': {
       const msg=g.messages?.find(x=>x.id===body.target)
       check(g.phase==='chat'&&msg&&allowedReactions.includes(body.emoji),'Reaction unavailable.')
@@ -217,7 +225,8 @@ export function view(g,user,now=Date.now()){
   const source=sceneFor(room)
   const profile=source.cast.find(c=>c.id===m.actor)
   Object.assign(state,{
-    me:{id:m.actor,role:m.outsider?'Outsider':'Insider',brief:m.outsider?null:profile.brief},
+    me:{id:m.actor,role:m.outsider?'Outsider':'Insider',brief:m.outsider?null:profile.brief,
+      mission:missionFor(g,m,source)},
     messages:g.messages,turn:g.turn,started:g.started,ballots:g.ballots,
   })
   if(phase==='chat'&&m.warning)state.me.warning=m.warning
@@ -228,6 +237,7 @@ export function view(g,user,now=Date.now()){
   })
   if(activeBallot(g)) Object.assign(state,{candidates:g.candidates,myVote:g.votes[m.actor]||null})
   if(phase==='result'){
+    state.reward=score(g,m)
     state.result={loser:g.loser,draw:g.draw,reason:g.reason||'vote',
       roles:Object.fromEntries(profiles(g).map(id=>[id,human(g,id)?.outsider?'Outsider':human(g,id)?'Insider':'Bot']))}
     state.later=source.notes.filter(n=>n.later)
