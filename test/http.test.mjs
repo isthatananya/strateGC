@@ -31,6 +31,23 @@ async function browser(){
   }
 }
 const action=(game,type,extra={})=>({round:game.round,phase:game.phase,nonce:randomUUID(),type,...extra})
+
+test('event interest is aggregated, reversible and independent of private games',async()=>{
+  const a=await browser(),b=await browser(),url='/api/interest'
+  const data={event:'in-salt',active:true}
+  assert.deepEqual(await b(url),[])
+  await a(url,data)
+  assert.deepEqual(await a(url,data),[{event:'in-salt',count:1,mine:true}])
+  assert.deepEqual(await b(url),[{event:'in-salt',count:1,mine:false}])
+  assert.deepEqual(await b(url,data),[{event:'in-salt',count:2,mine:true}])
+  await a(url,{...data,active:false})
+  assert.deepEqual(await a(url),[{event:'in-salt',count:1,mine:false}])
+  await b(url,{...data,active:false})
+  assert.deepEqual(await a(url),[])
+  await a(url,{...data,event:'fake'},400)
+  await a(url,{...data,active:1},400)
+  await a(url,data,403,'https://foreign.invalid')
+})
 test('the HTTP room service isolates sessions, locks voting and keeps results consistent across refresh and rematch',async t=>{
   t.after(()=>server.close())
   const [host,guest,third,other]=await Promise.all(Array.from({length:4},browser))

@@ -18,6 +18,12 @@ const read=db.prepare('SELECT data FROM games WHERE code=?')
 const save=db.prepare('INSERT OR REPLACE INTO games VALUES(?,?,?)')
 const remove=db.prepare('DELETE FROM games WHERE code=?')
 const prune=db.prepare('DELETE FROM games WHERE updated<?')
+db.exec('CREATE TABLE IF NOT EXISTS interest (event TEXT NOT NULL, user TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(event,user))')
+const showInterest=db.prepare('SELECT event, COUNT(*) AS count, MAX(user=?) AS mine FROM interest WHERE updated>? GROUP BY event')
+const putInterest=db.prepare('INSERT OR REPLACE INTO interest VALUES(?,?,?)')
+const dropInterest=db.prepare('DELETE FROM interest WHERE event=? AND user=?')
+const pruneInterest=db.prepare('DELETE FROM interest WHERE updated<=?')
+const interests=user=>showInterest.all(user,Date.now()-TTL).map(({event,count,mine})=>({event,count,mine:!!mine}))
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const issue=()=>Array.from({length:6},()=>alphabet[randomInt(alphabet.length)]).join('')
 const saveGame=g=>save.run(g.code,g.updated,JSON.stringify(g))
@@ -41,6 +47,7 @@ function budget(key,cap){
 function cleanup(){
   const now=Date.now()
   prune.run(now-TTL)
+  pruneInterest.run(now-TTL)
   for(const [key,{until}] of limits) if(until<now) limits.delete(key)
 }
 cleanup()
@@ -79,6 +86,10 @@ async function handle(req,res){
     return send(res,{rooms:catalog,lanOrigin:/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host)?lanOrigin:null})
   }
   check(cookie,'Please reload to restore your session.',401)
+  if(req.method==='GET'&&pathname==='/api/interest'){
+    budget(ip+'read',1500)
+    return send(res,interests(cookie))
+  }
   const urlMatch=pathname.match(/^\/api\/game\/([A-Z2-9]{6})$/)
   if(req.method==='GET'&&urlMatch){
     budget(ip+'read',1500)
@@ -95,6 +106,13 @@ async function handle(req,res){
   let body
   try { body=JSON.parse(Buffer.concat(chunks).toString()) } catch{ throw new GameError('Invalid JSON.') }
   check(body && typeof body==='object','Invalid request.')
+  if(pathname==='/api/interest'){
+    check(typeof body.active==='boolean'&&catalog.some(r=>r.event===body.event),'Choose an available event.')
+    budget(cookie+'interest',60)
+    if(body.active) putInterest.run(body.event,cookie,Date.now())
+    else dropInterest.run(body.event,cookie)
+    return send(res,interests(cookie))
+  }
   // No awaits below: room updates and database writes run serially.
   let g
   if(pathname==='/api/create'){
