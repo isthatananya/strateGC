@@ -163,6 +163,7 @@ async function command(type,extra={},retry=null){
     const data=await request(gameUrl(game.code),body)
     if(gen!==generation)return
     if(type==='leave'){saved('party','');return practice(room,true)}
+    if(type==='rematch'){generation++;return enter(data)}
     if(type==='send'){
       if(input.value.trim()===body.text) input.value=''
       sessionStorage.setItem(draftKey(),input.value)
@@ -519,7 +520,7 @@ async function click(b){
     case 'restart':return sheet('restart','Restart practice?','<p>This replaces the current practice round in this room.</p>'+btn('again','Restart practice','primary full')+btn('close','Cancel','bare full'))
     case 'again':
       if(state.practice)return practice(room,true,false,true)
-      return friends()
+      close();return command('rematch')
     case 'pin':return sheet('pin','Pinned by '+name(room.pinBy),'<blockquote>'+esc(room.pin)+'</blockquote><p>'+esc(room.context)+'</p>'+btn('notes',icon('book')+'What was real?','menu'))
     case 'note':return sheet('note','Historical context',fact(noteList().find(n=>n.id===id),true)+btn('close','Back to chat','secondary full'))
     case 'notes':return notes()

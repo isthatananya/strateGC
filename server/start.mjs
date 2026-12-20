@@ -109,10 +109,26 @@ async function handle(req,res){
     join(g,cookie)
   } else if(urlMatch) {
     g=load(urlMatch[1])
-    act(g,cookie,body)
-    if(body.type==='leave'){
-      if(g.members.length) saveGame(g);else remove.run(g.code)
-      return send(res,{left:true})
+    if(body.type==='rematch'){
+      check(g.phase==='result'&&g.members.some(m=>m.user===cookie)&&body.round===g.round,'Finish the round first.',403)
+      let next
+      if(g.next && read.get(g.next)){
+        next=load(g.next)
+        join(next,cookie)
+      } else {
+        let code=issue()
+        while(read.get(code)) code=issue()
+        next=create(code,g.room,cookie,g.practice)
+        g.next=code
+        saveGame(g)
+      }
+      g=next
+    } else {
+      act(g,cookie,body)
+      if(body.type==='leave'){
+        if(g.members.length) saveGame(g);else remove.run(g.code)
+        return send(res,{left:true})
+      }
     }
   }else throw new GameError('Unknown route.',404)
   const state=view(g,cookie)
