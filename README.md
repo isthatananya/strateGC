@@ -4,9 +4,22 @@
 
 A historical group chat with one outsider, one kick and three winners. Play with two or three humans in separate browsers. A solo practice round is also available.
 
-[Game rules](#play-a-round) · [Run from a terminal](#run-from-a-terminal) · [Mobile preview](docs/mobile.png) · [Product requirements](docs/PRD.md)
+[Game rules](#play-a-round) · [Run from a terminal](#run-from-a-terminal) · [Mobile preview](docs/mobile.png) · [Product requirements](docs/PRD.md) · [Historical sources](docs/History.md)
 
-![A player questions Italy’s neutrality in the Triple Alliance chat](docs/desktop.png)
+![Discover historical group chats and choose a side in strateGC](docs/desktop.png)
+
+## Explore the feed
+
+**25 events · 52 group chats · 31 BCE to 1992.** Open a side to practice. Choose **Play together** to start a private match from one of the event's perspectives. Every side gets its own group, cast, messages, vote and outcome.
+
+- Browse **Discover** or open **Timeline** for chronological order. Search by name, date, place or side. Open a portrait to see the historical figure's scenes.
+- Follow topics to prioritize them in **For you**. Use **Following** to narrow the list. Bookmarks, recent chats and the last 200 results stay on your device.
+- Use **I’m in** to show interest in playing for 24 hours. Friends on the same server see the total. Tap again to withdraw. Use **Share** to copy an event link or send a private lobby invitation to play together.
+- Choose **History** to compare the dated scenes and their sources. The conversations are fictional. The [reading guide](docs/History.md) includes 74 distinct links and may reveal later events.
+
+The **Indian history** filter includes 12 events from Khanwa through the 1971 war. **World War II** includes six, with separate Nazi German and Allied perspectives in Europe. Imphal and Kohima appear in both collections. The Hiroshima and Nagasaki entries pair civilian or relief responses with government discussions.
+
+[See the Salt March chat](docs/chat.png) · [See the mobile game](docs/chat-mobile.png)
 
 ## Start on Windows
 
@@ -70,9 +83,11 @@ The server stores room messages, assignments, session identifiers and votes in S
 ### Implementation and checks
 
 - **server/game.mjs** owns role assignment, deadlines, action validation, voting, tie resolution and per-player views.
-- **server/scenes.mjs** holds the cast, fictional opening exchanges, historical references, dialogue patterns and suggestions. Bots use public evidence to weight votes. They can miss unexpected wording or repeat a prompt. There is no live language-model integration.
+- **server/scenes.mjs**, **server/content/** and **server/collections.mjs** hold the cast, fictional opening exchanges, historical references, dialogue patterns and suggestions. Bots use public evidence to weight votes. They can miss unexpected wording or repeat a prompt. There is no live language-model integration.
 - **server/start.mjs** serves the client, handles anonymous sessions and persists matches. Multiplayer clients refresh state about once a second. The server advances elapsed deadlines on access.
-- **public/** contains the responsive chat, archival profile pictures, original illustrations, voting dialogs and receipt renderer.
-- **test/** covers the game engine, HTTP session boundaries and all four scenes.
+- **public/** contains the responsive feed and chat, archival profile pictures, original illustrations, voting dialogs and receipt renderer.
+- **test/** covers the game, all 52 chats, cross-room isolation, HTTP session boundaries, event discovery, assets and server interest counts.
+
+The server saves an event ID, anonymous session identifier and time for each active interest signal. It returns only aggregate counts and your own choices. Counts refresh about every 20 seconds while the feed is visible. Signals expire after 24 hours and are pruned periodically. Clearing local history does not withdraw them.
 
 All 26 automated tests passed on Node.js 24.21.0. Chromium checks included two- and three-human matches in independent browser contexts, a runoff, a bot loss, reconnecting after a locked vote, rematches, draft restoration, quoted replies, reactions and PNG downloads. Layouts were checked at 320 × 650, 390 × 844, 1366 × 768 and 1440 × 900. Physical phones, separate Wi-Fi devices, native sharing and public deployment were not tested.
