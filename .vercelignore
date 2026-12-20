@@ -1,0 +1,17 @@
+.git/
+.data/
+.env*
+.vercel/
+node_modules/
+test/
+docs/
+server/
+*.md
+*.sqlite*
+*.log
+*.zip
+*.cmd
+Dockerfile
+.dockerignore
+.railwayignore
+key.txt
