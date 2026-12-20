@@ -36,6 +36,10 @@ export function selectEvents(events,{page,topic,query,following=[],bookmarks=[]}
   const result=events.filter(g=>(!topic||g.tags.includes(topic))&&
     (page!=='following'||g.tags.some(t=>following.includes(t)))&&
     (page!=='saved'||bookmarks.includes(g.id))&&g.terms.includes(search))
+  if(page==='home'&&!topic&&!search&&following.length){
+    const rank=g=>g.tags.filter(t=>following.includes(t)).length
+    result.sort((a,b)=>rank(b)-rank(a))
+  }
   if(page==='timeline')result.sort((a,b)=>dateIndex(a.date)-dateIndex(b.date))
   if(page==='saved')result.sort((a,b)=>bookmarks.indexOf(a.id)-bookmarks.indexOf(b.id))
   return result

@@ -39,6 +39,8 @@ test('chronology sorts BCE, shared regional events and different scene dates cor
   const subscribed=filter({page:'following',following:['World War II','Indian history']})
   assert.equal(subscribed.filter(g=>g.id==='ww2-imphal').length,1)
   assert.equal(filter({page:'following'}).length,0)
+  assert.equal(filter({following:['Indian history']})[0].id,'in-salt')
+  assert.equal(filter({following:['Indian history','World War II']})[0].id,'ww2-imphal')
 })
 test('person, event, place and side searches preserve the other perspective',()=>{
   for(const [query,id] of [['Gandhi','in-salt'],['Nazi','ww2-britain'],['Dandi','in-salt'],['nagASAKI','ww2-nagasaki'],['भारत','in-purandar'],['WW2','ww2-pearl-harbor']]){

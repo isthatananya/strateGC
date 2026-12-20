@@ -155,7 +155,7 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
     switch(action){
       case 'feedPage':
         close()
-        if(value!==page)topic=''
+        topic=''
         page=value;query=$('find').value='';draw(true);break
       case 'topics':chooseTopics();break
       case 'topic':

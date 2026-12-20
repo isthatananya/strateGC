@@ -15,7 +15,7 @@ button.brand{justify-content:flex-start;padding-left:0}
 .feedLayout{padding-top:28px;align-items:start}
 #mine,#feedRail{position:sticky;top:calc(var(--height) + 29px);max-height:calc(100dvh - var(--height) - 44px);overflow-y:auto;scrollbar-width:none}
 #feedNav,#railMore{display:flex;flex-direction:column;gap:5px}
-.feedLink{transition:.2s;padding:14px 17px;justify-content:flex-start;gap:16px;font-size:16px;font-weight:560;letter-spacing:-.35px;border-radius:14px;color:#324940;min-height:51px}
+.feedLink{transition:background-color .2s,color .2s;padding:14px 17px;justify-content:flex-start;gap:16px;font-size:16px;font-weight:560;letter-spacing:-.35px;border-radius:14px;color:#324940;min-height:51px}
 .feedLink:hover,#railMore .feedLink:hover{background:#e7ede9}
 .feedLink[aria-current]{background:#dbf3e8;color:#00735a;font-weight:710}
 #railMore{border-top:1px solid #dbe2dc;margin-top:22px;padding-top:23px}
@@ -152,6 +152,7 @@ button.brand{justify-content:flex-start;padding-left:0}
  .filterStrip{margin:10px -14px 14px 0;gap:6px}
  .filterStrip button{font-size:12px;padding:9px 13px}
  .landscape{min-height:142px}
+ .landscape>img{object-position:68% 50%}
  .landscape>.icon{top:11px;right:11px;width:34px;height:34px}
  .posterType{bottom:17px;left:17px;width:83%;gap:5px}
  .posterType span{font-size:11.5px}
