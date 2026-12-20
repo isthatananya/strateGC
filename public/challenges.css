@@ -1,0 +1,53 @@
+#topicBar{display:flex;align-items:stretch;background:var(--panel);box-shadow:var(--shadow);flex:none}
+#topicBar #pin{flex:1;width:auto;box-shadow:none;padding-right:12px}
+#missions{flex:none;line-height:1.4;gap:6px;padding:0 var(--gap) 0 15px;font-weight:660;font-size:13px;color:var(--mint);border-left:1px solid var(--border)}
+#missions b{background:var(--pale);border-radius:9px;font-size:11px;padding:2px 6px}
+#missions:hover{background:var(--panel2)}
+.lobby #topicBar{display:none}
+.questPreview{margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--panel2);color:var(--mint);flex:none;padding:12px;gap:11px;line-height:1.4}
+.questPreview span{min-width:0;flex:1;text-align:left}
+.questPreview strong{display:block;font-size:14px;font-weight:660;letter-spacing:-.2px;overflow-wrap:anywhere}
+.questPreview small{font-size:12px;margin-top:2px}
+.questPreview:hover{background:var(--pale)}
+.questPreview+.cast{margin-top:18px}
+.missionIntro,.xpReward{padding:14px 16px;background:var(--pale);color:var(--green);border-radius:16px}
+.missionIntro,.taskHead,.taskDone,.xpReward>div{display:flex;align-items:center;gap:10px}
+.missionIntro small,.xpReward small{color:inherit}
+.missionIntro b{font-size:18px;letter-spacing:-.5px}
+.taskHead{margin-top:20px;line-height:1.32}
+.taskHead strong{font-size:16px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.taskHead>b{font-size:13px}
+.taskHead>b,.xpReward b{color:var(--mint);margin-left:auto;white-space:nowrap}
+.taskHead svg{margin:0 10px;color:var(--mint)}
+#content .taskHead+p{margin:10px 0 3px;font-size:14px}
+.taskDone,.cardEarned{color:var(--mint);font-size:14px;font-weight:630;margin-top:10px}
+.questFine{display:block;margin-top:19px;border-top:1px solid var(--border);padding-top:16px}
+.xpReward{margin:12px 0;padding:12px 15px}
+.xpReward b{font-size:13px}
+.xpReward small{display:block;font-size:12px;margin-top:5px}
+.xpReward .cardEarned{font-size:13px}
+.cardEarned .avatar{width:29px;height:29px}
+.noReward{text-align:center;margin-top:10px}
+.xpBar{height:6px;width:100%;display:block;appearance:none;overflow:hidden;border:none;border-radius:8px;margin-top:18px;background:var(--border)}
+.xpBar::-webkit-progress-bar{background:var(--border)}
+.xpBar::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.xpBar::-moz-progress-bar{background:var(--accent);border-radius:8px}
+.xpBar+.metrics{margin-top:17px}
+.collectionLink{display:flex;gap:8px;align-items:center;width:100%;border-top:1px solid var(--border);margin-top:17px;padding:14px 0 0;color:var(--mint);font-size:14px;font-weight:620}
+.collectionLink b{margin-left:auto}
+.cardGrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.castCard{display:flex;flex-direction:column;justify-content:flex-start;gap:7px;background:var(--panel2);border-radius:14px;padding:19px 7px;border:1px solid var(--border)}
+.castCard .avatar{width:64px;height:64px;outline:2px solid var(--mint);outline-offset:2px;margin-bottom:6px}
+.castCard strong{text-align:center;font-size:14px;overflow-wrap:anywhere}
+.castCard:hover{background:var(--pale)}
+@media(max-width:560px){
+ #missions{font-size:12px;gap:5px;padding:0 12px}
+ #topicBar #pin{gap:6px;padding-inline:12px 7px}
+ #topicBar #pin svg:last-child{display:none}
+}
+@media(max-width:355px){
+ #missions b{display:none}
+ #missions{padding-inline:7px}
+ .taskHead{gap:7px}
+}
+@media(max-height:480px){#topicBar{display:none}}

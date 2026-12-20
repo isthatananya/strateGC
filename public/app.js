@@ -1,6 +1,7 @@
 import {icon,art,registerArt,artUrl,esc,btn,ib,ruleCopy} from './ui.js'
 import {receipt} from './receipt.js'
 import {discovery} from './feed.js'
+import {currentProgress,levelFor} from './progress.js'
 
 const $=s=>document.getElementById(s)
 const stage=$('stage'),dialog=$('modal'),input=$('text'),log=$('log')
@@ -19,7 +20,7 @@ const regions=['All','India','WWII','South Asia','Europe','North America','Afric
 const ballot=()=>['vote','runoff'].includes(state?.phase)
 const roleVisible=()=>sessionStorage.getItem('hide-role')!=='yes'
 let state,room,rooms=[],lanOrigin,offset=0,pollTimer,generation=0,working=false,activeSheet='',replyTo,noticeTimer,offline=false,selected='',region='All',showingList=false,follow=true
-let pending, retried=false, accessibleCount=0, leaveAction,feed
+let pending, retried=false, accessibleCount=0, leaveAction,feed,unlocked,prediction=''
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
 const appearance=()=>document.documentElement.dataset
 function updateThemeTools(){
@@ -200,6 +201,10 @@ async function command(type,extra={},retry=null){
       pending=null;replyTo=null;follow=true
     }
     if(data.rev>=state.rev)apply(data)
+    if(type==='predict'&&state.phase==='chat'&&activeSheet==='predict'){
+      close()
+      notice('Prediction locked. Only you can see it.')
+    }
   }catch(err){
     if(gen!==generation)return
     if(type==='send'){
@@ -223,7 +228,10 @@ function apply(game){
     if(old?.phase==='chat')remember()
   }
   state=game
-  if(fresh&&game.phase==='result')feed.finish(game)
+  if(fresh&&game.phase==='result')unlocked=feed.finish(game)
+  if(game.phase==='chat'&&old?.phase==='chat'&&!old.me.mission?.questioned&&game.me.mission?.questioned){
+    notice('Question complete. Finish the vote to earn your card.')
+  }
   if(transition && old){
     const announcement=document.createElement('div')
     announcement.textContent=({chat:'Discussion is open.',vote:'Voting is open.',runoff:'The vote tied. A runoff is open.',result:'Round over. '+name(game.result?.loser)+(game.result?.reason==='moderation'?' was removed by the moderator.':' was kicked.')})[game.phase] || ''
@@ -271,7 +279,8 @@ function roleMarkup(){
 }
 function renderSide(){
   const {me,result}=state
-  $('side').innerHTML=`<div class="sideTitle"><h2>Group info</h2>${ib('rules','help','How to play')}</div>`+roleMarkup()+`<div class="cast"><h3>Group members <span>4</span></h3>`+
+  const mission=state.phase==='chat'&&me.mission&&roleVisible()?missionPreview():''
+  $('side').innerHTML=`<div class="sideTitle"><h2>Group info</h2>${ib('rules','help','How to play')}</div>`+roleMarkup()+mission+`<div class="cast"><h3>Group members <span>4</span></h3>`+
     room.cast.map(c=>`<button class="person" data-do="person" data-id="${c.id}">${art(c.id)}
       <span><strong>${esc(c.name)}${me.id===c.id?' <em>You</em>':''}</strong><small>${result?result.roles[c.id]+' · '+(result.loser===c.id?'Kicked':'Winner'):esc(c.job)}</small></span></button>`).join('')+
     `</div><button class="history" data-do="notes">${icon('book')}<span>What was real?</span>${icon('arrow',16)}</button>
@@ -281,6 +290,42 @@ function renderSide(){
 }
 function roleSheet(){
   sheet('role','Your secret role',roleMarkup()+`<p>Find the outsider and keep suspicion off yourself. Whoever gets kicked loses. Everyone else wins.</p><small>Fictional reenactment · ${4-state.players} scripted bot${state.players===3?'':'s'}</small>`+btn('close','Back to chat','primary full'))
+}
+function missionPreview(){
+  const {contact,questioned,prediction}=state.me.mission
+  return btn('missions',`${icon('trophy',20)}<span><strong>${!questioned?'Question '+esc(person(contact).short):!prediction?'Predict the kick':'Both tasks locked'}</strong><small>${!questioned?'Reply to earn a cast card':!prediction?'Lock in a private guess':'Finish the round for XP'}</small></span>${icon('arrow',15)}`,'questPreview')
+}
+function missions(){
+  const {contact,questioned,prediction}=state.me.mission
+  const target=person(contact)
+  sheet('missions','Side missions',`<div class="missionIntro">${icon('trophy',24)}<span><b>Up to 80 XP</b><small>Private to you · Optional</small></span></div>
+    <div class="taskHead">${art(contact)}<strong>Question ${esc(target.short)}</strong><b>+20 XP</b></div>
+    <p>Reply to ${esc(target.short)} with a question. Use at least three letters and end with a question mark to earn this character’s card.</p>
+    ${questioned?`<div class="taskDone">${icon('check',17)} Question complete</div>`:btn('interview',icon('reply',17)+'Reply to '+esc(target.short),'primary full')}
+    <div class="taskHead">${icon('target',24)}<strong>Predict the kick</strong><b>+20 XP</b></div>
+    <p>Pick who you think will be removed before voting begins. Get it right to score. Your prediction has no effect on the ballot.</p>
+    ${prediction?`<div class="taskDone">${icon('lock',16)} Locked · ${esc(name(prediction))}</div>`:btn('predict','Make a prediction','secondary full')}
+    <small class="questFine">Earn 10 XP for joining the discussion and 30 more for surviving. XP and cards require a message that makes it into chat and a round decided by vote.</small>`)
+}
+function predictSheet(){
+  sheet('predict','Predict the kick',`<p>Who will be voted out? You can pick yourself. Lock one private guess for this round.</p>
+    <div class="choices">${room.cast.map(c=>`<button data-do="pickGuess" data-id="${c.id}" class="choice ${c.id===prediction?'chosen':''}" aria-pressed="${c.id===prediction}">
+      ${art(c.id)}<span>${esc(c.name)}${c.id===state.me.id?' · You':''}<small>${esc(c.job)}</small></span>${c.id===prediction?icon('check'):'<i></i>'}</button>`).join('')}</div>
+    ${btn('lockGuess',icon('lock',16)+'Lock prediction','primary full',prediction?'':'disabled')}${btn('missions','Back to missions','bare full')}`)
+}
+function earned(){
+  const {reward,me,result}=state
+  if(!reward)return ''
+  if(!reward.total)return '<small class="noReward">'+(result.reason==='moderation'?'Moderator removals award no XP or cards.':'Send a message next round to earn XP.')+'</small>'
+  const {xp}=currentProgress()
+  const points=[[reward.participation,'Chat'],[reward.question,'Question'],[reward.prediction,'Prediction'],[reward.survival,'Survival']]
+  const label=unlocked?.level?'Level up!':'Level'
+  return `<div class="xpReward">
+    <div>${icon('trophy',19)}<strong>+${reward.total} XP</strong><b>${label} ${levelFor(xp)}</b></div>
+    <small>${points.filter(([v])=>v).map(([v,t])=>t+' +'+v).join(' · ')}</small>
+    ${me.mission.prediction?`<small>Your prediction · ${esc(name(me.mission.prediction))} ${reward.prediction?'✓':'(missed)'}</small>`:''}
+    ${unlocked?.card?`<div class="cardEarned">${art(me.mission.contact)}${esc(name(me.mission.contact))} · Card unlocked</div>`:''}
+  </div>`
 }
 function moderationNotice(){
   const warning=state.me.warning
@@ -301,6 +346,12 @@ function actions(){
   const {phase,turn,practice,me,result,requested,requestCount}=state
   const chat=phase==='chat'
   $('compose').hidden=!chat
+  const task=me.mission
+  $('missions').hidden=!chat||!task
+  if(chat&&task){
+    const count=Number(task.questioned)+Number(!!task.prediction)
+    $('missions').innerHTML=icon('trophy',17)+'Missions <b>'+count+'/2</b>'
+  }
   const role=roleVisible()?me.role:'Your role'
   $('headTools').innerHTML=chat?btn('call',icon('vote',18)+(requested?'Called':'Vote'),'votebtn','title="Call a vote"'+(requested?' disabled':'')):''
   const label=chat?(practice?`Practice <i>·</i> ${turn}/6 messages`:`Discussion <i>·</i> <b class="time"></b>${requestCount?' · '+requestCount+'/'+state.players+' called a vote':''}`):phase==='result'?'Round over':`${phase==='vote'?'Voting':'Runoff'} <b class="time"></b>`
@@ -440,6 +491,7 @@ function resultSheet(){
     <h2 class="${lost?'lost':'won'}">${title}</h2>
     <p>${detail}<br>
     ${esc(newcomer.name)} was the outsider.</p></div>
+    ${earned()}
     <div class="choices">${room.cast.map(c=>`<div class="choice">
       ${art(c.id)}<span>${esc(c.name)}${me.id===c.id?' · You':''}<small>${result.roles[c.id]}${!last?'':last.counts[c.id]===undefined?' · Not in runoff':' · '+last.counts[c.id]+' vote'+(last.counts[c.id]===1?'':'s')}</small></span>
       <b class="${c.id===result.loser?'lost':'won'}">${c.id===result.loser?'Kicked':'Winner'}</b></div>`).join('')}
@@ -540,12 +592,24 @@ async function click(b){
     case 'events':return away(listPage)
     case 'switchSide':return feed.openEvent(room.event)
     case 'moderator':return moderationSheet()
+    case 'missions':if(state.phase==='chat'&&state.me.mission)missions();return
+    case 'interview':{
+      if(state.phase!=='chat')return
+      const target=state.me.mission.contact
+      replyTo=state.messages.findLast(m=>m.from===target)?.id
+      close();composer();input.focus();return
+    }
+    case 'predict':prediction='';return predictSheet()
+    case 'pickGuess':
+      prediction=id;predictSheet()
+      $('content').querySelector('[data-id="'+id+'"]')?.focus();return
+    case 'lockGuess':if(prediction&&state.phase==='chat')return command('predict',{target:prediction});return
     case 'away':close();return leaveAction?.()
     case 'rules':return sheet('rules','How to play',ruleCopy+btn('close','Got it','primary full'))
     case 'theme':return window.setAppearance(appearance().theme==='dark'?'light':'dark')
     case 'palette':return window.setAppearance(value)
     case 'settings':return sheet('settings','Settings',palette()+`<p>Practice games resume on this browser. Private seats stay reserved through the round. The server keeps rooms for up to 24 hours after activity.</p>
-      <p>Saved events, followed topics, recent chats and round totals stay in this browser. Clearing history removes them too.</p>
+      <p>Saved events, followed topics, recent chats, XP, cards and win streaks stay in this browser. Clearing history removes them too.</p>
       <p>“I’m in” adds to an anonymous count on this server for 24 hours. Tap again to withdraw. Clearing local history leaves these signals in place until they expire.</p>
       <p>Chat is fictional. Bots use scripted responses. No messages go to a model provider.</p>${btn('forget','Forget local game history','secondary full')}`)
     case 'forget':
@@ -582,6 +646,7 @@ async function click(b){
     case 'menu':
       return sheet('menu','Chat options',
       btn('info',icon('info')+'Room information','menu')+btn('switchSide',icon('swap')+'Other perspectives','menu')+btn('role',icon('lock')+'Your secret role','menu')+
+      (state.phase==='chat'&&state.me.mission?btn('missions',icon('trophy')+'Side missions','menu'):'')+
       btn('moderator',icon('shield')+'Chat moderator','menu')+btn('theme','','menu')+btn('settings',icon('settings')+'Settings','menu')+
       btn('rules',icon('help')+'How to play','menu')+btn('receipt',icon('download')+'Save receipt','menu')+
       (state.practice?btn('restart',icon('again')+'Restart practice','menu'):btn('practice',icon('back')+'Return to practice','menu'))+

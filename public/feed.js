@@ -1,5 +1,6 @@
 import {art,icon,esc,ib,btn} from './ui.js'
 import {topics,groupRooms,selectEvents,recordRound} from './library.js'
+import {currentProgress,saveProgress,levelFor} from './progress.js'
 
 const $=id=>document.getElementById(id)
 const views=[['home','home','Discover'],['timeline','timeline','Timeline'],['saved','save','Saved'],['recent','chat','My chats']]
@@ -68,8 +69,23 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
   }
   function profile(){
     const results=get('rounds')
-    return `<div class="record"><div class="myname"><img src="/art/outsider.svg" alt=""><div><b>My record</b><small>On this device</small></div></div>
-    <div class="metrics">${[[results.length,'Played'],[results.filter(x=>x.won).length,'Wins'],[bookmarks.length,'Saved']].map(([n,l])=>`<span><strong>${n}</strong>${l}</span>`).join('')}</div></div>`
+    const {xp,cards,streak}=currentProgress()
+    return `<div class="record"><div class="myname"><img src="/art/outsider.svg" alt=""><div><b>Level ${levelFor(xp)}</b><small>${xp} XP · ${100-xp%100} to level up</small></div></div>
+      <progress class="xpBar" value="${xp%100}" max="100" aria-label="Progress toward next level"></progress>
+      <div class="metrics">${[[results.length,'Played'],[results.filter(x=>x.won).length,'Wins'],[streak,'Streak']].map(([n,l])=>`<span><strong>${n}</strong>${l}</span>`).join('')}</div>
+      ${btn('collection',icon('cards',18)+'Cast collection <b>'+cards.length+'</b>'+icon('arrow',14),'collectionLink')}</div>`
+  }
+  function collection(){
+    const {cards,best}=currentProgress()
+    const list=cards.map(id=>{
+      const room=rooms.find(r=>r.cast.some(c=>c.id===id))
+      if(!room)return ''
+      const c=room.cast.find(c=>c.id===id)
+      return btn('story',`${art(id)}<strong>${esc(c.name)}</strong><small>${esc(room.eventTitle)}</small>`,'castCard',idFor(id))
+    }).join('')
+    sheet('collection','Cast collection',`<p class="lead">${cards.length} card${cards.length===1?'':'s'} · Best streak ${best}</p>
+      <p>In a group chat, open Missions and question the featured character. Finish the vote to collect their card. Each card links back to their story.</p>
+      <div class="cardGrid">${list}</div>${btn('profile','My profile','secondary full')}`)
   }
   function renderRight(){
     $('mine').innerHTML=profile()+`<div class="tracks"><h2>Explore topics</h2>${followList(topics.slice(0,4))}${btn('topics','View all topics '+icon('arrow',15),'viewAll')}</div>`+
@@ -168,10 +184,11 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
         if(b.closest('dialog'))chooseTopics()
         break
       case 'profile':
-        sheet('profile','My profile',profile()+`<p>Totals use the last 200 finished rounds on this device. The chat only shows your assigned character.</p>`+
+        sheet('profile','My profile',profile()+`<p>Play and win totals cover your last 200 rounds. XP, streaks and cast cards stay on this device. Earn a level every 100 XP.</p>`+
           btn('feedPage',icon('chat')+'My chats','menu',attr('recent'))+btn('topics',icon('globe')+'Follow topics','menu')+
           btn('rules',icon('help')+'How to play','menu')+btn('settings',icon('settings')+'Settings','menu'))
         break
+      case 'collection':collection();break
       case 'bookmark':
         bookmarks=saved(id)?bookmarks.filter(s=>s!==id):[id,...bookmarks]
         put('saved',bookmarks)
@@ -193,6 +210,6 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
   renderStories()
   return {show,handle,events,openEvent(id){if(find(id))information(find(id));else notice('Event unavailable')},
     visit(room){put('recent',[room.id,...get('recent').filter(id=>id!==room.id)].slice(0,52))},
-    finish(game){put('rounds',recordRound(get('rounds'),game))}
+    finish(game){put('rounds',recordRound(get('rounds'),game));return saveProgress(game)}
   }
 }
