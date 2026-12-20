@@ -6,10 +6,30 @@ import { once } from 'node:events'
 process.env.HOST='127.0.0.1'
 process.env.PORT='0'
 process.env.ROOM_DB=':memory:'
-const {server}=await import('../server/start.mjs')
+const {server,clientAddress}=await import('../server/start.mjs')
 if(!server.listening)await once(server,'listening')
 const root='http://127.0.0.1:'+server.address().port
 const codePath=g=>'/api/game/'+g.code
+
+test('only use single valid Railway edge addresses for player rate limits',()=>{
+  const req={socket:{remoteAddress:'127.0.0.1'},headers:{'x-real-ip':'192.0.2.1'}}
+  assert.equal(clientAddress(req,false),'127.0.0.1')
+  assert.equal(clientAddress(req,true),'192.0.2.1')
+  req.headers['x-real-ip']='2001:db8::1'
+  assert.equal(clientAddress(req,true),'2001:db8::1')
+  for(const value of [undefined,'bad','192.0.2.1, 192.0.2.2']){
+    req.headers['x-real-ip']=value
+    assert.equal(clientAddress(req,true),'127.0.0.1')
+  }
+})
+
+test('static links support HEAD without creating a session',async()=>{
+  const res=await fetch(root+'/events',{method:'HEAD'})
+  assert.equal(res.status,200)
+  assert.match(res.headers.get('content-type'),/^text\/html/)
+  assert.equal(res.headers.has('set-cookie'),false)
+  assert.equal(await res.text(),'')
+})
 
 async function browser(){
   const catalog=await fetch(root+'/api/catalog')

@@ -5,6 +5,7 @@ import { dirname, extname, join as pathJoin } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomBytes, randomInt } from 'node:crypto'
 import { networkInterfaces } from 'node:os'
+import { isIP } from 'node:net'
 import { act, catalog, check, create, GameError, join, tick, TTL, view } from './game.mjs'
 
 const root=fileURLToPath(new URL('../public/',import.meta.url))
@@ -72,14 +73,20 @@ function staticFile(path,res){
 const localHost=Object.values(networkInterfaces()).flat().find(n=>n.family==='IPv4'&&!n.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address))?.address
 const lanOrigin=host==='0.0.0.0'&&localHost?'http://'+localHost+':'+port:null
 
+// Railway sets X-Real-IP at its public edge. Direct LAN clients cannot set their own budget key.
+export function clientAddress(req,railway=process.env.RAILWAY_ENVIRONMENT_ID){
+  const forwarded=req.headers['x-real-ip']
+  return railway && typeof forwarded==='string' && isIP(forwarded) ? forwarded : req.socket.remoteAddress
+}
+
 async function handle(req,res){
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
   const pathname=new URL(req.url,'http://local').pathname
-  if(req.method==='GET'&&!pathname.startsWith('/api/')) return staticFile(pathname,res)
-  const ip=req.socket.remoteAddress
+  if((req.method==='GET'||req.method==='HEAD')&&!pathname.startsWith('/api/')) return staticFile(pathname,res)
+  const ip=clientAddress(req)
   const cookie=(req.headers.cookie||'').match(/(?:^|;\s*)wam=([a-f0-9]{48})(?:;|$)/)?.[1]
   if(req.method==='GET'&&pathname==='/api/catalog'){
     if(!cookie) res.setHeader('Set-Cookie','wam='+randomBytes(24).toString('hex')+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=172800'+(req.headers['x-forwarded-proto']==='https'?'; Secure':''))
