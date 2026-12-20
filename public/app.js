@@ -289,7 +289,9 @@ function renderSide(){
     <div class="disclosure">Fictional reenactment · Scripted bots</div>`
 }
 function roleSheet(){
-  sheet('role','Your secret role',roleMarkup()+`<p>Find the outsider and keep suspicion off yourself. Whoever gets kicked loses. Everyone else wins.</p><small>Fictional reenactment · ${4-state.players} scripted bot${state.players===3?'':'s'}</small>`+btn('close','Back to chat','primary full'))
+  sheet('role','Your secret role',roleMarkup()+`<p>Find the outsider and keep suspicion off yourself. Whoever gets kicked loses. Everyone else wins.</p>
+    <small>Open Missions for a private prediction and a character challenge. The moderator warns once before removing a player for abuse or spam.</small>
+    <small class="questFine">Fictional reenactment · ${4-state.players} scripted bot${state.players===3?'':'s'}</small>`+btn('close','Back to chat','primary full'))
 }
 function missionPreview(){
   const {contact,questioned,prediction}=state.me.mission
@@ -303,7 +305,7 @@ function missions(){
     <p>Reply to ${esc(target.short)} with a question. Use at least three letters and end with a question mark to earn this character’s card.</p>
     ${questioned?`<div class="taskDone">${icon('check',17)} Question complete</div>`:btn('interview',icon('reply',17)+'Reply to '+esc(target.short),'primary full')}
     <div class="taskHead">${icon('target',24)}<strong>Predict the kick</strong><b>+20 XP</b></div>
-    <p>Pick who you think will be removed before voting begins. Get it right to score. Your prediction has no effect on the ballot.</p>
+    <p>Before voting begins, predict who will be kicked. Get it right to score. Your prediction has no effect on the ballot.</p>
     ${prediction?`<div class="taskDone">${icon('lock',16)} Locked · ${esc(name(prediction))}</div>`:btn('predict','Make a prediction','secondary full')}
     <small class="questFine">Earn 10 XP for joining the discussion and 30 more for surviving. XP and cards require a message that makes it into chat and a round decided by vote.</small>`)
 }
@@ -332,7 +334,7 @@ function moderationNotice(){
   if(!warning)return ''
   const cause={abuse:'Personal attack',spam:'Repeated message',threat:'Threat'}[warning]
   return `<div role="alert" class="modNotice">${icon('shield',21)}
-    <div><strong>${cause} blocked · Final warning</strong><small>Only you can see this. Another violation ends your round.</small></div>
+    <div><strong>Moderator warning · ${cause.toLowerCase()} blocked</strong><small>Only you see this. Another violation gets you kicked.</small></div>
     ${ib('moderator','info','Moderator rules')}</div>`
 }
 function moderationSheet(){
