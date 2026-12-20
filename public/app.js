@@ -70,9 +70,17 @@ function archive(){
     <button data-do="open" data-id="${r.id}" class="event ${room===r?'active':''}" ${room===r?'aria-current="page"':''}>
       ${art(r.id)}<span class="eventtext"><strong>${esc(r.title)}</strong><small>${esc(r.preview)}</small></span><span class="eventdate">${r.date.split(' ').slice(0,2).join(' ')}</span>
     </button>`).join('')||'<div class="empty">No matching events.'+btn('clear','Clear search')+'</div>'
+  const live=saved('party')
+  $('party').innerHTML=btn('friends',icon('users')+'Play with friends','primary')+
+    (live&&live!==state?.code?btn('resume',icon('join',17)+'Return to '+esc(live),'resume'): '')
 }
 async function loadPage(){
   const path=location.pathname
+  if(path.startsWith('/play/')) return openCode(path.split('/')[2],true)
+  if(path.startsWith('/join/')){
+    await practice(rooms[0],true,true)
+    return friends('join',path.split('/')[2])
+  }
   const initial=path==='/'||path==='/events'
   const r=initial?(rooms.find(x=>x.id===saved('room'))||rooms[0]):rooms.find(x=>pathFor(x)===path)
   if(!r){
@@ -96,6 +104,13 @@ async function practice(r,replace=false,keepPath=false,reset=false){
     if(gen===generation) enter(game,replace,keepPath)
   }catch(e){if(gen===generation) recovery(e)}
 }
+async function openCode(code,replace=false){
+  const gen=++generation
+  try{
+    const game=await request(gameUrl(code))
+    if(gen===generation) enter(game,replace)
+  }catch(e){if(gen===generation) recovery(e)}
+}
 function recovery(e){
   if(!state) {room=rooms[0];archive()}
   if([403,404,410].includes(e.status)) saved('party','')
@@ -107,7 +122,8 @@ function enter(game,replace=false,keepPath=false){
   room=rooms.find(r=>r.id===game.room)
   state=null;working=false;replyTo=null;pending=null;retried=false;offline=false;selected=''
   saved('room',room.id)
-  saved('practice-'+room.id,game.code)
+  if(game.practice) saved('practice-'+room.id,game.code)
+  else saved('party',game.code)
   if(!keepPath) route(game.practice?pathFor(room):'/play/'+game.code,replace)
   apply(game)
   archive()
@@ -146,6 +162,7 @@ async function command(type,extra={},retry=null){
   try{
     const data=await request(gameUrl(game.code),body)
     if(gen!==generation)return
+    if(type==='leave'){saved('party','');return practice(room,true)}
     if(type==='send'){
       if(input.value.trim()===body.text) input.value=''
       sessionStorage.setItem(draftKey(),input.value)
@@ -183,7 +200,8 @@ function apply(game){
   document.title=room.title+' · strateGC'
   stage.className=game.phase
   $('foot').hidden=game.phase==='lobby'
-  {
+  if(game.phase==='lobby') lobby()
+  else {
     if(fresh){
       header()
       if(game.phase==='chat'){
@@ -199,6 +217,7 @@ function apply(game){
     renderMessages(fresh)
     actions()
     updateTimer()
+    if(old?.phase==='lobby') roleSheet()
     if(game.phase==='result'&&saved('party')===game.code){saved('party','');archive()}
   }
   schedule()
@@ -369,6 +388,63 @@ function resultSheet(){
     <div class="row controls">${btn('again',icon('again',17)+'Play again','primary')}</div>
     ${btn('notes',icon('book',18)+'What was real?','bare full')}`)
 }
+function friends(tab='create',code=''){
+  sheet('friends','Play with friends',`
+    <div class="tabs">${btn('friends','Create room',tab==='create'?'chosen':'')+btn('joinTab','Join room',tab==='join'?'chosen':'')}</div>
+    ${tab==='create'?`<p>Invite one or two friends. One of you will be the outsider. Bots take the remaining seats.</p>
+    <label>Historical chat<select id="scene">${rooms.map(r=>`<option value="${r.id}" ${r.id===room?.id?'selected':''}>${esc(r.title)} · ${r.date}</option>`).join('')}</select></label>
+    ${btn('create',icon('plus')+'Create private room','primary full')}`:
+    `<p>Enter the six-character code from your host.</p>
+    <form id="join"><label>Room code<input id="code" autocomplete="off" class="code" maxlength="6" value="${esc(code.slice(0,6))}" placeholder="ABC123" required></label>
+    <button class="primary full">Join room</button></form>`}
+    <small class="fine">Use separate devices or browser profiles connected to the same game server.</small>`)
+  if(tab==='join'){
+    $('join').onsubmit=e=>{e.preventDefault();startParty('join')}
+    $('code').focus()
+  }
+}
+async function startParty(action){
+  if(working)return
+  const gen=generation
+  working=true
+  try{
+    const data=action==='join'?{code:$('code').value.trim().toUpperCase()}:{room:$('scene').value,practice:false}
+    const game=await request('/api/'+action,data)
+    if(gen!==generation)return
+    generation++
+    enter(game)
+  }catch(e){warning(e);if(dialog.open){const p=document.createElement('p');p.className='lost';p.textContent=e.status?e.message:'Connection interrupted.';$('content').querySelector('p.lost')?.remove();$('content').append(p)}}finally{working=false}
+}
+function lobby(){
+  const {players,host,code}=state
+  $('pin').innerHTML=''
+  $('status').innerHTML=''
+  $('top').innerHTML=`<div class="nameplate">${art(room.id)}<span><strong>${esc(room.title)}</strong><small>${room.date}</small></span></div>${ib('rules','help','How to play')}`
+  $('side').innerHTML=`<h2>How to play</h2>`+ruleCopy
+  $('messages').innerHTML=`<div class="lobbyCard">
+    <div class="tag">${icon('lock',14)}Private room</div>
+    <h1>${host?'Invite your friends':'You’re in!'}</h1>
+    <p>Share this code to bring up to three humans into the chat.</p>
+    <div class="shareCode">${code}</div>
+    <div class="row">${btn('copyCode',icon('copy',16)+'Copy code')+btn('copyLink',icon('link',16)+'Invite link')}</div>
+    <div id="summary">${players} of 3 players joined</div>
+    <div class="seats">${[1,2,3].map(i=>`<span class="${i<=players?'occupied':''}">${icon(i<=players?'check':'plus',17)}${i===state.seat?'You':i<=players?i===1?'Host':'Player '+i:'Open'}</span>`).join('')}</div>
+    ${host?btn('start','Start game','primary full',players<2?'disabled':''):''}
+    <small>${!host?'Waiting for the host to start.':players<2?'At least one friend must join to start.':'Roles are dealt privately when you start.'}</small>
+    ${btn('leave','Leave lobby','bare full')}</div>`
+  $('typing').innerHTML=''
+  $('foot').hidden=true
+  $('latest').hidden=true
+}
+async function copyText(value){
+  try{
+    await navigator.clipboard.writeText(value)
+    notice('Copied to clipboard')
+  }catch{
+    sheet('copy','Copy invitation','<input id="copyText" readonly value="'+esc(value)+'">'+btn('close','Done','primary full'))
+    $('copyText').select()
+  }
+}
 function fact(n,open=false){
   return `<details ${open?'open':''}><summary>${esc(n.title)}</summary><p>${esc(n.text)}</p>
     <a target="_blank" rel="noopener noreferrer" href="${esc(n.url)}">${esc(n.source)} ↗</a></details>`
@@ -416,6 +492,13 @@ async function click(b){
       return away(()=>practice(rooms.find(r=>r.id===id)))
     case 'reload':return location.reload()
     case 'practice':return away(()=>practice(room||rooms[0]))
+    case 'resume':return openCode(saved('party'))
+    case 'friends':return activeSheet==='friends'?friends():away(()=>friends())
+    case 'joinTab':return friends('join')
+    case 'create':return startParty('create')
+    case 'start':case 'leave':return command(action)
+    case 'copyCode':return copyText(state.code)
+    case 'copyLink':return copyText((lanOrigin||location.origin)+'/join/'+state.code)
     case 'role':return roleSheet()
     case 'hideRole':
       sessionStorage.setItem('hide-role',roleVisible()?'yes':'no')
@@ -431,10 +514,12 @@ async function click(b){
       return sheet('menu','Chat options',
       btn('info',icon('info')+'Room information','menu')+btn('role',icon('lock')+'Your secret role','menu')+
       btn('rules',icon('help')+'How to play','menu')+
-      btn('restart',icon('again')+'Restart practice','menu'))
+      (state.practice?btn('restart',icon('again')+'Restart practice','menu'):btn('practice',icon('back')+'Return to practice','menu'))+
+      btn('friends',icon('users')+'Play with friends','menu'))
     case 'restart':return sheet('restart','Restart practice?','<p>This replaces the current practice round in this room.</p>'+btn('again','Restart practice','primary full')+btn('close','Cancel','bare full'))
     case 'again':
-      return practice(room,true,false,true)
+      if(state.practice)return practice(room,true,false,true)
+      return friends()
     case 'pin':return sheet('pin','Pinned by '+name(room.pinBy),'<blockquote>'+esc(room.pin)+'</blockquote><p>'+esc(room.context)+'</p>'+btn('notes',icon('book')+'What was real?','menu'))
     case 'note':return sheet('note','Historical context',fact(noteList().find(n=>n.id===id),true)+btn('close','Back to chat','secondary full'))
     case 'notes':return notes()
