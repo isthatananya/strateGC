@@ -17,6 +17,14 @@ test('direct insults and abusive outbursts tolerate spacing, case and repeated l
   ])
 })
 
+test('moderation understands the chat’s own names without silencing accusations',()=>{
+  const {cast}=rooms.find(r=>r.id==='triple-alliance')
+  for(const text of ['Salandra, dumbass!', 'Antonio Salandra is a moron','you are shit','you’re trash'])
+    assert.equal(violation(text,[],cast),'abuse',text)
+  for(const text of ['Salandra, is Italy neutral?', 'Salandra is absolutely the outsider','You are the loser', 'You are trash talking again'])
+    assert.equal(violation(text,[],cast),null,text)
+})
+
 test('explicit Hinglish attacks and threats are distinct from conversation', () => {
   expectLines('abuse', [
     'tu chutiya hai', 'abe chutiye', 'behen chod!', 'B H E N C H O D',
@@ -75,6 +83,8 @@ test('the third consecutive substantial duplicate by the same player counts as s
 
 test('every room’s opening dialogue and suggested messages pass the moderator', () => {
   for (const room of rooms) {
-    expectLines(null, [...room.opener.map(m => m.text), ...room.chips])
+    for(const line of [...room.opener.map(m=>m.text),...room.chips]){
+      assert.equal(violation(line,[],room.cast),null,room.id+' · '+line)
+    }
   }
 })

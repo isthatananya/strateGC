@@ -60,6 +60,7 @@ const threats = [
 ]
 const strong = '(?:' + insults.join('|') + '|piece of shit|dumb fuck)'
 const abuse = [
+  /\b(?:you are|youre|u r|ur) (?:fucking )?(?:shit|trash|garbage)$/,
   /\b(?:(?:fuck|fck) (?:you|u|off|yourself)|shut the (?:fuck|fck) up|stfu)\b/,
   /^(?:fuck|fck|shit)(?: (?:fuck|fck|shit)){2,}$/,
   new RegExp('^(?:(?:hey|abe|oye|oi|saala|saale|sala|shut up|stupid|fucking) ){0,2}' + strong + '(?: (?:bro|man|hai|ho|kya|saale|shut up|' + strong + '))*$'),
@@ -75,8 +76,20 @@ function spamKey(text) {
     .replace(/(.)\1{2,}/gu,'$1')
 }
 
-export function violation(text, priorTexts = []) {
-  const line = normalize(text)
+export function violation(text, priorTexts = [], cast = []) {
+  // Recognize a direct address to a character without treating historical
+  // discussion about a third party as a threat to a player.
+  let line = normalize(text)
+  for(const character of cast) {
+    for(const label of [character.name,character.short]) {
+      const name=normalize(label)
+      if(!name || !line.startsWith(name+' '))continue
+      const rest=line.slice(name.length+1)
+      if(abuse.some(rule=>rule.test(rest)))return 'abuse'
+      if(rest.startsWith('is '))line='you are '+rest.slice(3)
+      else if(rest.startsWith('you '))line=rest
+    }
+  }
   if (threats.some(rule => rule.test(line))) return 'threat'
   if (abuse.some(rule => rule.test(line))) return 'abuse'
   if (priorTexts.length < 2) return null

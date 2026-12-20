@@ -131,7 +131,7 @@ function speak(g,m,body,now){
   check(!m.last || now-m.last>=650,'Give the group a second.',429)
   check((m.sent||0)<60,'You’ve reached the message limit for this discussion.')
   const prior=g.messages.slice(room.opener.length).filter(x=>x.from===m.actor).slice(-2).map(x=>x.text)
-  const flag=violation(text,prior)
+  const flag=violation(text,prior,room.cast)
   if(flag){
     // Reject before broadcasting, counting a turn or giving the bots any text.
     // Return normally so the private warning and retry record survive a reload.
