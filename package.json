@@ -3,11 +3,10 @@
   "version": "2.1.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
+  "engines": { "node": ">=24" },
   "scripts": {
-    "test": "node --test",
-    "start": "node server/start.mjs"
+    "start": "node server/start.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check public/app.js && node --check public/ui.js && node --check public/receipt.js && node --check server/start.mjs && node --check server/game.mjs && node --check server/scenes.mjs && node --check server/windows.mjs"
   }
 }
