@@ -72,6 +72,9 @@ button.brand{justify-content:flex-start;padding-left:0}
 .socialActions{border-top:1px solid #e5ece7;display:flex;justify-content:space-around;gap:4px;padding:5px 12px}
 .socialActions button{color:#486158;min-height:42px;font-size:13.5px;font-weight:560;flex:1;border-radius:11px}
 .socialActions button:last-child{color:var(--mint)}
+.socialActions .interested{gap:5px}
+.interested[aria-pressed=true]{background:#e0f4e9;color:var(--green)}
+.interested b{font-size:12px;font-weight:680}
 .record,.tracks{padding:20px}
 .myname{display:flex;gap:14px;align-items:center}
 .myname img{width:49px;height:49px;border-radius:50%;object-fit:cover;background:#103831}
@@ -163,6 +166,11 @@ button.brand{justify-content:flex-start;padding-left:0}
  .socialActions{padding:3px 6px}
  .socialActions button{font-size:12px;gap:6px}
  .socialActions button:last-child{flex:1.35}
+ .socialActions button{flex-direction:column;gap:4px;font-size:11.5px;min-height:53px}
+ .socialActions .interested{display:flex;flex-direction:row;gap:3px;flex-wrap:wrap;position:relative;align-content:center;padding-top:21px}
+ .interested svg{position:absolute;top:7px}
+ .interested b{font-size:11.5px}
+ .interested b:before{content:'· ';font-weight:400}
  .post{border-radius:16px}
  #feedCards{gap:18px}
 }

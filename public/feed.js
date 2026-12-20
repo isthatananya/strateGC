@@ -12,13 +12,40 @@ const idFor=id=>'data-id="'+esc(id)+'"'
 const topicArt=['in-salt','ww2-britain','wwi','world-waterloo','yorktown','world-waitangi','world-kempton']
 const chips=['All','Indian history','World War II','World War I','Europe','Americas','Asia Pacific','Africa']
 
-export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends}){
+export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends,request}){
   const events=groupRooms(rooms),find=id=>events.find(e=>e.id===id)
   const byId=id=>rooms.find(r=>r.id===id)
   const recent=()=>get('recent').map(byId).filter(Boolean)
   let page='home',topic='',filtered=events,query='',following=get('following'),bookmarks=get('saved')
   const saved=id=>bookmarks.includes(id)
   const follow=t=>following.includes(t)
+  let activity=new Map(),loading=false
+  const interestLabel=id=>{
+    const {mine,count}=activity.get(id)||{}
+    return icon(mine?'check':'hand',18)+'<span>I’m in</span>'+(count?' <b>'+count+'</b>':'')
+  }
+  const interestAttrs=id=>idFor(id)+' aria-pressed="'+!!activity.get(id)?.mine+'" title="Show interest in playing for 24 hours. Only the total is shared."'
+  let update=0
+  async function refreshInterest(id){
+    if(loading||(!id&&($('discover').hidden||document.hidden)))return
+    const write=id?{event:id,active:!activity.get(id)?.mine}:null
+    const rev=++update
+    if(write)loading=true
+    try{
+      const response=await request('/api/interest',write)
+      if(rev!==update)return
+      activity=new Map(response.map(r=>[r.event,r]))
+      for(const b of $('feedCards').querySelectorAll('[data-do="interest"]')){
+        const key=b.dataset.id
+        b.innerHTML=interestLabel(key)
+        b.setAttribute('aria-pressed',String(!!activity.get(key)?.mine))
+      }
+      if(write)notice(write.active?'Counted for 24 hours. Only the total is shared.':'Your interest was removed.')
+    }catch{if(write)notice('Couldn’t update interest. Please try again.')}
+    finally{if(write)loading=false}
+  }
+  setInterval(()=>refreshInterest(),20000)
+  document.addEventListener('visibilitychange',()=>refreshInterest())
   const stories=['Mohandas Gandhi','Napoleon Bonaparte','Shivaji','Wilhelm II','Jawaharlal Nehru','George Washington','Babur','Siraj-ud-Daulah','Bal Gangadhar Tilak','Franz Joseph I','Mir Jafar','Antonio Salandra']
     .map(name=>rooms.flatMap(r=>r.cast).find(c=>c.name===name)).filter(Boolean)
   const storyNames=['Gandhi','Napoleon','Shivaji','Wilhelm II','Nehru','Washington','Babur','Siraj','Tilak','Franz','Mir Jafar','Salandra']
@@ -68,6 +95,7 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
       </div>
       <div class="perspectives" aria-label="Choose a chat">${g.rooms.map(r=>sideRow(r)).join('')}</div>
       <div class="socialActions">
+        ${btn('interest',interestLabel(g.id),'interested',interestAttrs(g.id))}
         ${btn('feedInfo',icon('book',18)+'History','',idFor(g.id))}
         ${btn('shareEvent',icon('share',17)+'Share','',idFor(g.id))}
         ${btn('hostEvent',icon('users',18)+'Play together','',idFor(g.id)+' aria-label="Play together · '+esc(names.join(' or '))+'"')}
@@ -104,6 +132,7 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
     query=$('find').value
     document.title='Discover · strateGC'
     draw(reset)
+    refreshInterest()
   }
   function information(g){
     const notes=Array.from(new Map(g.rooms.flatMap(r=>r.notes).map(n=>[n.text,n])).values())
@@ -151,6 +180,7 @@ export function discovery({rooms,notice,sheet,close,copyText,origin,fact,friends
         renderRight();notice(saved(id)?'Saved to your collection':'Removed from saved',1600);break
       case 'shareEvent':
         copyText(origin+'/events/view/'+g.id);break
+      case 'interest':refreshInterest(id);break
       case 'feedInfo':information(g);break
       case 'story':showStory(id);break
       case 'moreStories':$('stories').firstElementChild.scrollBy({left:b.classList.contains('rewind')?-1500:330,behavior:'smooth'});break

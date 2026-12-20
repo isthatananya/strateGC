@@ -495,6 +495,7 @@ async function click(b){
     case 'rules':return sheet('rules','How to play',ruleCopy+btn('close','Got it','primary full'))
     case 'settings':return sheet('settings','Settings',`<p>Practice games resume on this browser. Private seats stay reserved through the round. The server keeps rooms for up to 24 hours after activity.</p>
       <p>Saved events, followed topics, recent chats and round totals stay in this browser. Clearing history removes them too.</p>
+      <p>“I’m in” adds to an anonymous count on this server for 24 hours. Tap again to withdraw. Clearing local history leaves these signals in place until they expire.</p>
       <p>Chat is fictional. Bots use scripted responses. No messages go to a model provider.</p>${btn('forget','Forget local game history','secondary full')}`)
     case 'forget':
       for(const k of Object.keys(localStorage)) if(k.startsWith('wam-')) localStorage.removeItem(k)
@@ -580,7 +581,7 @@ async function main(){
     const data=await request('/api/catalog')
     rooms=data.rooms;lanOrigin=data.lanOrigin
     registerArt(rooms)
-    feed=discovery({rooms,notice,sheet,close,copyText,origin:lanOrigin||location.origin,fact,friends})
+    feed=discovery({rooms,notice,sheet,close,copyText,origin:lanOrigin||location.origin,fact,friends,request})
     await loadPage()
   }catch(e){sheet('error','Unable to connect','<p>Please check the game server and try again.</p>'+btn('reload','Retry','primary full'))}
 }
