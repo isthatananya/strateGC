@@ -2,8 +2,9 @@
 
 *Strategy + group chat*
 
-**Product requirements · v2.1 · Historical social deduction**  
-100x Ambition Hackathon · 20 December 2026 · Supersedes v1.0
+**Product requirements · v2.2 · Historical social deduction**
+
+100x Ambition Hackathon · 20 December 2026 · Supersedes v2.1
 
 > Italy is in the group chat and staying out of the war. Someone else is in the group chat and living a century too late. Can you tell who?
 
@@ -13,14 +14,15 @@ Two or three friends enter a historical argument already in progress. One plays 
 
 ## 1 · What changes in this release
 
-| Decision | Requirement for v2 |
+| Decision | Requirement for v2.2 |
 |---|---|
 | The main game | A private match for two or three humans. Keep the immediate single-player chat as clearly labeled practice. |
 | Identity | Show four period profiles. Privately assign one human outsider and one or two human historical figures. Keep the other assignments secret until the result. |
 | Consequences | A sharp observation can win a defender. A bad excuse can invite scrutiny. Every player keeps their role and their right to vote throughout the round. |
 | Ending | One binding ballot, with a runoff if needed. No admin kicks, automatic losses for jokes, immunity, faction victories or second elimination. |
 | Replay | Start a fresh round with fresh assignments. A shared transcript cannot be rewound, edited or restarted by one player. |
-| Historical scope | Keep the four dated chats, period-specific disagreements, fictional dialogue, sourced context and shareable receipts. A vote changes the chat alone. |
+| Historical scope | Offer 52 dated chats across 25 events. Each event has two or three independent perspectives with fictional dialogue and linked evidence. A vote changes the chat alone. |
+| Discovery | Let people follow topics, browse chronologically, save events, view cast profiles, signal interest and share a public event link. Invitations remain separate. |
 
 The audience is friends who enjoy funny exchanges and a quick bluff, including people who know little history. Play should work on a phone or laptop with no account, real name, photo, location or nationality required. Accept free text, casual English and Romanized Hinglish. Within three human messages, aim for a reply, callback or reaction that depends on what someone actually wrote.
 
@@ -30,7 +32,7 @@ The audience is friends who enjoy funny exchanges and a quick bluff, including p
 
 An invited friend follows a private link or enters a six-character room code. The lobby names the scene, shows how many people have joined and explains the single-loss rule. The host can start with two humans or wait for a third. The server closes entry and deals roles together. A friend who arrives after the deal needs a fresh invitation to the next game.
 
-A visitor without an invite lands inside **Triple Alliance** practice. The conversation is already readable. Keep **Play with friends** and **Join** easy to find alongside the option to speak immediately. Starting a friends' match uses the selected scene with a fresh transcript. It never exposes a practice draft or exchange.
+A visitor without an invite lands on **Discover**. Selecting a side opens that group's practice chat with the conversation already in progress. **Play together** lists the perspectives for this event. **Play with friends** offers the whole catalog and a tab for joining a private game. Starting a friends' match uses a fresh transcript. It never exposes a practice draft or exchange.
 
 ### Read the room
 
@@ -152,6 +154,19 @@ The baseline uses authored, rule-based dialogue and voting. Label the scene **Fi
 
 ## 6 · Scene book and historical context
 
+Use the [historical reading guide](History.md) for all 25 events, 52 dated rooms and references. The four examples below illustrate the original conversation design.
+
+### Separate perspectives
+
+Each event groups independent chats. Every chat has its own group name, date, cast of four, disagreement, initial messages and suggestions. Members of one group cannot see the other group's private game state. A player can explore another perspective from the chat menu. Each practice resumes separately. In a timed match, warn that leaving keeps the original clock running.
+
+- **World War II** covers the invasion of Poland, the Battle of Britain, Pearl Harbor, Imphal and Kohima, Hiroshima, and Nagasaki. Name Nazi Germany explicitly where it is a party. Distinguish documented aggression and propaganda from the claims characters make.
+- **Civilian experience** matters independently of military decisions. Give Hiroshima and Nagasaki separate entries with relief and government perspectives. Preserve the date of the particular response depicted. Avoid casualty scoring, celebratory framing or invented testimony presented as direct quotation.
+- **Indian history** spans the Battle of Khanwa through the 1971 war. Include the Maratha and Mughal delegations, Bengal and the Company, the Delhi uprising, a wartime Indian newspaper, the Salt March, Quit India and independence. Cross-list Imphal and Kohima in both India and World War II. Keep the role of a historical journalist, civilian or delegate distinct from a military faction.
+- **Wider history** includes ancient warfare, treaty talks, civil conflicts, Cold War diplomacy, chess and South African negotiations. A political disagreement or contested report can prompt a round without a battle.
+
+Each scripted profile in the expanded collection carries an answer and a challenge. Use replies, names, topical words and previously delivered lines to choose an eligible speaker. Keep the scripts on the server. Use initials when a verified portrait or an explicitly identified illustrative reference is unavailable.
+
 All messages, chat memberships, private goals and admin titles are fictional. Place the note **“The messages are invented. These notes explain the history.”** beside sourced context. A note explains an event or person, never authenticates a chat quote. Lock subsequent events behind **What happened next?** after the reveal. Keep future facts out of bot dialogue, private briefs and pre-reveal data.
 
 ### A · World War I · Triple Alliance · 6 August 1914
@@ -197,6 +212,18 @@ George Washington and the Comte de Rochambeau represent the allied side. Charles
 
 ## 7 · Interface and privacy requirements
 
+### Social feed
+
+| Surface | Behavior |
+|---|---|
+| Discover | Show a portrait strip and illustrated event cards. List the side, group title and a fictional preview. The For you view prioritizes topics the player follows. Following shows matches only. |
+| Timeline | Order events by their earliest chat date, including BCE. Keep all perspectives available together. Show exact room dates in History, even when they differ across an event. |
+| Saved and My chats | Keep bookmarks, followed topics and a recent list of rooms in browser storage. Reopening a chat uses practice. Offer a distinct way back to a reserved private seat. |
+| My record | Count each finished round once, including practice and multiplayer. Retain up to 200 local results. Store no message text, private roles or invite codes in the results list. |
+| I’m in | Show an aggregate count on this server for up to 24 hours. Allow one active signal per anonymous session per event. Let the player withdraw. This signal does not create a seat or cast a ballot. |
+| Share | Copy an event URL that opens the public perspectives and sources. Only the lobby shares the private invite. |
+| Settings | Clear local history and preferences on request. Explain that shared matches and active interest signals have their own server expiry. |
+
 **Visual identity.** The name is **strateGC**, a blend of strategy and group chat. A white chess knight in a green speech bubble marks the app. Use a deep teal header, a warm illustrated wallpaper, white incoming messages and pale green outgoing messages. Keep the sender’s name, portrait and time visible. Use round archival portraits of the historical figures where available. Clearly flag illustrative likenesses on profile details and credit the sources alongside the game. Carry the wordmark and chat styling through to exported receipts.
 
 **Find a moment.** Group dated rooms by event. Search names, places, years and alternate spellings such as WWI, WW1, Kaiser, Bengal and Palashi. Offer a clear path back from empty search results or an expired invitation. Keep practice drafts separate by scene. Warn before leaving an active match that its timer continues.
@@ -216,6 +243,8 @@ George Washington and the Comte de Rochambeau represent the allied side. Charles
 | Request | Required behavior |
 |---|---|
 | `GET /api/catalog` | Establish a random anonymous session. Return public scenes, cast descriptions and current facts. Omit private missions and later notes. |
+| `GET /api/interest` | Return the active count per event and the caller's own selection. Never include other session identifiers. |
+| `POST /api/interest` | Add or withdraw the caller's signal for an existing event. Repeating the same choice must not increase the count. |
 | `POST /api/create` | Create a lobby for a valid scene, or open solo practice immediately when requested. |
 | `POST /api/join` | Join an available lobby by code or restore an existing seat. Explain missing, expired, full and already-started rooms without exposing private data. |
 | `GET /api/game/{code}` | Advance overdue phases, then return the member's view with the round ID, revision, server time, deadline and phase. Only the reveal includes the full role map. |
@@ -241,5 +270,8 @@ These are release criteria. Record actual run results separately.
 | G10 | Practice without a key. Call a vote after one line, then play a fresh round through six accepted messages. | Both routes reach a real vote and reveal. Practice is clearly distinguished from a friends' match. |
 | G11 | Start a rematch and a second lobby in the same scene. | Fresh assignments, deadlines and ballots. No transcript, reaction or draft leaks between games. |
 | G12 | Test keyboard navigation, reduced motion, 390 × 844 and 1366 × 768 layouts, source notes and a receipt containing emoji and Hindi. | Input, confirmation and results remain usable. Fiction is labeled, spoilers stay locked and private data stays out of the image. |
+| G13 | Start concurrent games on both sides of every event, including every pairing in three-chat events. | Messages, reactions, votes and results stay in their own game. Each resolves to one loss. |
+| G14 | Search by name and place, follow India and WWII, bookmark an event and reopen on mobile. | Shared events appear once. Preferences persist locally. A shared link opens the event with no private state. |
+| G15 | Signal interest twice, add a second session and withdraw the first. | Counts progress from one to two and back to one. The second session never sees the first player's identity. |
 
 **First playtest.** Give five new players an invite and no coaching. Aim for four to send a message within 15 seconds of seeing the conversation, four to explain how the outsider can win and four to distinguish a real historical detail from invented dialogue. Aim for three to choose a rematch. If players can identify the outsider from screen labels alone, fix the disclosure before adding more scenes.
