@@ -1,6 +1,7 @@
 import {expand, answerInRole, nextPrompts} from './collections.mjs'
 import fronts from './content/fronts.mjs'
-const collections = [...fronts]
+import wwii from './content/wwii.mjs'
+const collections = [...wwii,...fronts]
 const figure = (id, name, short, job, brief, historical = true) =>
   ({ id, name, short, job, brief, historical });
 const line = (from, text, note) => ({ from, text, ...(note && { note }) });
