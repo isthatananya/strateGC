@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { rooms } from './scenes.mjs'
+import { rooms, respond, suggestions } from './scenes.mjs'
 
 export const TTL = 24*60*60*1000
 export class GameError extends Error {
@@ -53,6 +53,45 @@ function deal(g,now){
   })
 }
 
+function deliver(g,all,now){
+  while(g.queue.length && (all || g.queue[0].at<=now)){
+    const {react,target,...line}=g.queue.shift()
+    if(react) g.messages.find(m=>m.id===target).reactions[line.from]=react
+    line.at=Math.min(line.at,now)
+    g.messages.push(line)
+    mark(g,now)
+  }
+}
+export function tick(g,now=Date.now()){
+  if(g.phase==='chat') deliver(g,false,now)
+
+}
+const allowedReactions=['☕','👀','😂','🤝']
+function speak(g,m,body,now){
+  const room=sceneFor(g.room)
+  check(g.phase==='chat','Discussion has ended.',409)
+  check(!g.practice || !g.queue.length,'Wait for the next reply.',409)
+  const text=typeof body.text==='string'?body.text.trim():''
+  check(text&&[...text].length<=500,'Send between 1 and 500 characters.')
+  check(!body.replyTo||g.messages.some(x=>x.id===body.replyTo),'That message is unavailable.')
+  check(!m.last || now-m.last>=650,'Give the group a second.',429)
+  check((m.sent||0)<60,'You’ve reached the message limit for this discussion.')
+  const latest={id:uniqueId(),from:m.actor,text,replyTo:body.replyTo||null,at:now,reactions:{}}
+  g.messages.push(latest)
+  g.turn++; m.sent=(m.sent||0)+1; m.last=now
+  const botIds=bots(g)
+  const beats=respond({room,bots:botIds,messages:g.messages,turn:g.turn,seed:g.seed})
+  let at=Math.max(now,g.queue.at(-1)?.at || 0)
+  for(const b of beats.slice(0,2)){
+    if(!botIds.includes(b.from) || !b.text || g.queue.length>=4) continue
+    at+=g.practice?550+Math.min(300,b.text.length*4):1100+randomInt(900)
+    // In a shared round, vary quotation habits so bots don't carry a unique UI marker.
+    const quote=g.practice||body.replyTo||randomInt(3)===0
+    g.queue.push({id:uniqueId(),from:b.from,text:b.text,at,reactions:{},
+      note:g.practice?b.note:undefined,replyTo:quote?b.replyTo||null:null,react:b.react,target:latest.id})
+  }
+}
+
 // Each request is serialized on the single server. Retried commands are idempotent.
 export function act(g,user,body,now=Date.now()){
   const m=getMember(g,user)
@@ -76,6 +115,14 @@ export function act(g,user,body,now=Date.now()){
       check(g.phase==='lobby','Live seats stay reserved until the reveal.')
       g.members=g.members.filter(x=>x!==m)
       break
+    case 'send':speak(g,m,body,now);break
+    case 'react': {
+      const msg=g.messages?.find(x=>x.id===body.target)
+      check(g.phase==='chat'&&msg&&allowedReactions.includes(body.emoji),'Reaction unavailable.')
+      if(msg.reactions[m.actor]===body.emoji) delete msg.reactions[m.actor]
+      else msg.reactions[m.actor]=body.emoji
+      break
+    }
     default: throw new GameError('Unknown action.')
   }
   g.seen.push({id:body.nonce,user,fingerprint})
@@ -98,7 +145,7 @@ export function view(g,user,now=Date.now()){
   if(phase==='chat') Object.assign(state,{
     requested:g.requests.includes(m.actor),requestCount:g.requests.length,
     typing:g.practice ? g.queue[0]?.from || null : null, due:g.practice ? g.queue[0]?.at||null : null,
-    chips:source.chips
+    chips:g.turn?suggestions({room:source,messages:g.messages,turn:g.turn}):source.chips
   })
   return state
 }
