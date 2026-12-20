@@ -1,0 +1,12 @@
+.git/
+.data/
+.env*
+node_modules/
+docs/
+test/
+*.sqlite*
+*.log
+*.zip
+*.cmd
+*.md
+key.txt
