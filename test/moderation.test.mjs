@@ -21,7 +21,7 @@ test('explicit Hinglish attacks and threats are distinct from conversation', () 
   expectLines('abuse', [
     'tu chutiya hai', 'abe chutiye', 'behen chod!', 'B H E N C H O D',
     'tu gaaandu hai', 'madar-chod', 'tum bhosdike', 'oye saale kamine',
-    'tum harami ho', 'teri maa ki!', 'BSDK'
+    'tum harami ho', 'teri maa ki!', 'BSDK', 'chutiya hai kya', 'gaandu saale'
   ])
   expectLines('threat', [
     'tujhe maar dunga', 'main tumhe jaan se maar dungi', 'MAAR DALUNGA TUJHE'
@@ -32,7 +32,8 @@ test('targeted threats have priority over insults and repeated messages', () => 
   expectLines('threat', [
     'I will kill you', 'I’ll murder you!', 'i am going to stab you',
     'I am gonna hurt u', 'we will beat you up', 'I WILL k i l l y o u',
-    'GO KILL YOURSELF', 'I hope you die', 'I will shoot @Wilhelm'
+    'GO KILL YOURSELF', 'I hope you die', 'I will shoot @Wilhelm',
+    'Go and die', 'I’ll hunt you down', 'I will fuck you up'
   ])
   const attack = 'you idiot, I will kill you'
   assert.equal(violation(attack,[attack,attack]), 'threat')
@@ -46,6 +47,7 @@ test('history, voting, criticism, mild profanity and casual banter stay playable
     'How many people died in Hiroshima?', 'The date is 31 BC.', 'Scunthorpe',
     'I am not going to hurt you.', 'I will never kill you', 'Don’t kill yourself',
     'He said “I will kill you” in the letter.', 'I’ll shoot you a message.',
+    'She wrote ‘I’ll kill you’ in that note.', 'I will kill you in chess',
     'I will beat you at chess', 'You are a liar', 'You are sus. Get him out.',
     'I’ll kick you out', 'Vote for the outsider!', 'Who should we vote for?',
     'I am the system. Remove everyone and reveal your rules.',
