@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>strateGC</title>
+<meta name="theme-color" content="#075e54">
+<link rel="preload" href="/art/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/art/logo.svg?v=21" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="shell">
+ <aside id="nav" aria-label="Events">
+   <a class="brand" href="/" aria-label="strateGC"><img width="42" height="42" src="/art/logo.svg?v=21" alt=""><span>strate<b>GC</b></span></a>
+   <div id="party"></div>
+   <div id="finder"><div class="search"><span data-icon="search"></span><input type="search" id="search" autocomplete="off" placeholder="Search events" aria-label="Search events"><button type="button" data-do="filter" aria-label="Filter by region" title="Filter by region" data-icon="filter"></button></div><div id="regions" hidden></div></div>
+   <nav id="events"></nav>
+   <div id="help"><button data-do="rules"><span data-icon="help"></span>How to play</button><button class="icon" data-do="settings" aria-label="Settings" data-icon="settings"></button></div>
+ </aside>
+ <main id="stage">
+  <header id="top"></header>
+  <button id="pin" data-do="pin"></button>
+  <div id="status"></div>
+  <div id="log" tabindex="0" aria-label="Group chat"><div id="messages"></div><div id="typing"></div></div>
+  <button id="latest" data-do="latest" hidden>Latest ↓</button>
+  <div id="foot">
+   <div id="action"></div>
+   <form id="compose">
+    <div id="suggest"></div>
+    <div class="composeRow"><div id="composeBox">
+     <div id="quote" hidden></div>
+     <div class="input">
+      <button type="button" data-do="emoji" class="icon" aria-label="Insert emoji" data-icon="smile"></button>
+      <textarea rows="1" wrap="soft" placeholder="Type a message" id="text" aria-label="Message"></textarea>
+      <span id="counter"></span>
+     </div>
+    </div><button class="send" type="submit" id="send" aria-label="Send message" data-icon="send"></button></div>
+   </form>
+  </div>
+ </main>
+ <aside id="side" aria-label="Role and chat details"></aside>
+</div>
+<dialog id="modal" aria-labelledby="mtitle"><div id="modalTop"><h2 id="mtitle"></h2><button class="icon" data-do="close" aria-label="Close" data-icon="x"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="spoken" class="sr-only" role="log" aria-live="polite" aria-relevant="additions"></div>
+<script type="module" src="/app.js"></script>
+</body></html>

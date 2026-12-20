@@ -1,0 +1,44 @@
+const paths={
+ search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+ filter:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m0 3h.01',
+ plus:'M5 12h14M12 5v14',
+ users:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2m11-14a4 4 0 1 1-8 0 4 4 0 1 1 8 0m4-3a4 4 0 0 1 0 7m2 4q3 1 3 5',
+ join:'M11 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7m-8-8h12m-5-5 5 5-5 5',
+ settings:'M10 2h4l.6 2.5 2.4 1.4 2.5-.6 2 3.4-1.9 2.1v2.5l1.9 2.1-2 3.4-2.6-.7-2.3 1.4L14 22h-4l-.6-2.5-2.3-1.4-2.6.7-2-3.4 1.9-2v-2.6l-1.9-2.1 2-3.4 2.6.6 2.3-1.4L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ back:'m14 5-7 7 7 7',arrow:'m9 5 7 7-7 7',down:'m5 9 7 7 7-7',x:'M6 6l12 12m0-12L6 18',
+ smile:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M8 14q4 5 8 0M9 9h.01M15 9h.01',
+ send:'M2.5 2.4 22 12 2.5 21.6 2 14l13-2L2 10z',
+ pin:'M15 3l6 6m-7-5-5 5-4 1-1 1 9 9 1-1 1-4 5-5M9 15l-6 6',
+ vote:'M5 11l-3 5v4h20v-4l-3-5M2 16h20M7 12V3h10v9m-7-5 1.5 1.5 3-3M5 12h14',
+ info:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 16v-5m0-3v-.2',
+ dots:'M12 5h.01M12 12h.01M12 19h.01',
+ lock:'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3m-4 4v2',
+ eye:'M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ hide:'M3 3l18 18M10 5.5Q17 4 22 12l-3.4 4.3M14 18q-6 2-12-6l3-4m4.5 2a3 3 0 0 0 4 4',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ save:'M6 3h12v18l-6-4-6 4V3Z',
+ copy:'M8 8h12v13H8zM4 16H3V3h12v1',
+ again:'M3 11a9 9 0 1 1 2 7m-2-13v6h6',
+ link:'M9 15l6-6m-4-2 3-3a4.24 4.24 0 1 1 6 6l-3 3m-4 4-3 3a4.24 4.24 0 1 1-6-6l3-3',
+ clock:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 6v6l4 2',
+ calendar:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4',
+ reply:'M9 5 2 12l7 7v-4q8-1 12 4-1-11-12-10V5',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ check:'m4 12 5 5L20 6', tick:'m2 12 5 5 10-11m-5 9 2 2 8-9',
+ chat:'M21 11a9 8 0 0 1-9 8l-4-.7L3 21l.9-6A9 8 0 1 1 21 11Z',
+ star:'M12 2Q13 11 22 12 13 13 12 22 11 13 2 12 11 11 12 2Z',
+ person:'M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-11h6m-3-3v6'
+}
+export const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(name==='dots'?3.6:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
+export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const scenes=new Set(['triple-alliance','telegraph-desk','nawabs-council','terms'])
+export const art=id=>'<img class="avatar" src="/art/'+id+(scenes.has(id)?'.svg':'.webp')+'" alt="">'
+export const btn=(action,text,style='secondary',attrs='')=>'<button type="button" class="'+style+'" data-do="'+action+'" '+attrs+'>'+text+'</button>'
+export const ib=(a,i,label,attrs='')=>btn(a,icon(i),'icon','title="'+esc(label)+'" aria-label="'+esc(label)+'" '+attrs)
+export const ruleCopy=`
+ <p class="lead">One outsider. One kick. Three winners.</p>
+ <div class="step"><b>1</b><div><strong>Check your secret role</strong><p>One human plays as themselves under a borrowed name. The other humans play historical figures with private goals. Scripted bots fill the four seats.</p></div></div>
+ <div class="step"><b>2</b><div><strong>Talk your way in</strong><p>Question suspicious replies and defend your cover. Friends get two minutes. Everyone can call a vote early after the first message. Practice gives you up to six messages, with no chat timer.</p></div></div>
+ <div class="step"><b>3</b><div><strong>Vote to kick</strong><p>Vote for another profile within 30 seconds. Bots vote too. Miss the deadline and you abstain. Most votes loses. A tie gets a 20-second runoff, then a draw if still tied.</p></div></div>
+ <div class="step"><b>4</b><div><strong>Survive the first kick</strong><p>Whoever gets kicked loses, even a bot or an innocent insider. Everyone left wins, including an outsider who fooled the room.</p></div></div>`
