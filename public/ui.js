@@ -1,4 +1,5 @@
 const paths={
+ shield:'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8.5 11.5l2.4 2.4 4.8-5',
  moon:'M21 13a9 9 0 1 1-10-10A7.5 7.5 0 0 0 21 13Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
  display:'M3 4h18v13H3zM12 17v3M7 20h10',
@@ -78,4 +79,5 @@ export const ruleCopy=`
  <div class="step"><b>1</b><div><strong>Check your secret role</strong><p>One human plays as themselves under a borrowed name. The other humans play historical figures with private goals. Scripted bots fill the four seats.</p></div></div>
  <div class="step"><b>2</b><div><strong>Talk your way in</strong><p>Question suspicious replies and defend your cover. Friends get two minutes. Everyone can call a vote early after the first message. Practice gives you up to six messages, with no chat timer.</p></div></div>
  <div class="step"><b>3</b><div><strong>Vote to kick</strong><p>Vote for another profile within 30 seconds. Bots vote too. Miss the deadline and you abstain. Most votes loses. A tie gets a 20-second runoff, then a draw if still tied.</p></div></div>
- <div class="step"><b>4</b><div><strong>Survive the first kick</strong><p>Whoever gets kicked loses, even a bot or an innocent insider. Everyone left wins, including an outsider who fooled the room.</p></div></div>`
+ <div class="step"><b>4</b><div><strong>Survive the first kick</strong><p>Whoever gets kicked loses, even a bot or an innocent insider. Everyone left wins, including an outsider who fooled the room.</p></div></div>
+ <div class="step"><b>${icon('shield',16)}</b><div><strong>Respect the other players</strong><p>The automated moderator blocks personal attacks, threats and repeated spam. One private warning. A second violation in the same round ends the game with your removal.</p></div></div>`

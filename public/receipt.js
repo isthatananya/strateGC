@@ -192,7 +192,10 @@ function paint(canvas, room, state, art, focus, hide) {
   if (state.result) {
     const lost = state.me.id === state.result.loser
     const outcome = lost ? 'You lost' : 'You won'
-    const kick = lost ? 'You were kicked out.' : profiles.get(state.result.loser).name + ' was kicked out.'
+    const kicked = profiles.get(state.result.loser).name
+    const kick = state.result.reason === 'moderation'
+      ? 'Moderator removed ' + (lost ? 'you' : kicked) + '.'
+      : lost ? 'You were kicked out.' : kicked + ' was kicked out.'
     verdict = outcome + '. ' + kick
     ctx.save()
     ctx.shadowColor = '#2e3a3420'

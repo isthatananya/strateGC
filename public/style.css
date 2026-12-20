@@ -224,6 +224,15 @@ details[open] summary{color:var(--mint)}
 body:has(.lobby) #side h2{margin:26px 0 20px}
 .outcome{display:flex;gap:10px;align-items:center;border:1px solid #cfddd6;background:var(--panel2);border-radius:16px;padding:16px}
 .outcome>div{flex:1}
+.modInfo{flex:none;align-self:center;gap:7px;margin-top:15px;min-height:36px;color:var(--mint);font-size:13px;font-weight:580}
+.modNotice{display:flex;gap:11px;align-items:center;padding:10px 12px;border:1px solid #d99855;border-radius:15px;background:#fff5df;color:#733700;margin:0 0 9px}
+.modNotice>div{flex:1;line-height:1.3;font-size:14px}
+.modNotice :is(small,.icon){color:inherit}
+.modNotice .icon{width:34px;height:34px}
+.modNotice small{margin-top:3px;font-size:12px}
+:root[data-theme="dark"] .modNotice{color:#ffdfa3;background:#402e1b;border-color:#936835}
+:root[data-theme="dark"] .modNotice small{color:#ffdfa3}
+@media(max-height:600px){.modNotice small{display:none}.modNotice{padding-block:4px}.modNotice>div{font-size:12px}}
 .outcome p{font-size:14px;color:var(--sub)}
 .choice{display:flex;align-items:center;gap:12px;padding:10px;justify-content:flex-start;text-align:left;border:1px solid #dbe4df;border-radius:13px;font-size:14px;font-weight:600;color:var(--ink);width:100%}
 .choice span{flex:1}

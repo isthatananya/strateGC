@@ -1,4 +1,5 @@
-import { randomInt, randomUUID } from 'node:crypto'
+import { createHash, randomInt, randomUUID } from 'node:crypto'
+import { violation } from './moderation.mjs'
 import { rooms, respond, suggestions } from './scenes.mjs'
 
 export const TTL = 24*60*60*1000
@@ -128,6 +129,16 @@ function speak(g,m,body,now){
   check(!body.replyTo||g.messages.some(x=>x.id===body.replyTo),'That message is unavailable.')
   check(!m.last || now-m.last>=650,'Give the group a second.',429)
   check((m.sent||0)<60,'You’ve reached the message limit for this discussion.')
+  const prior=g.messages.slice(room.opener.length).filter(x=>x.from===m.actor).slice(-2).map(x=>x.text)
+  const flag=violation(text,prior)
+  if(flag){
+    // Reject before broadcasting, counting a turn or giving the bots any text.
+    // Return normally so the private warning and retry record survive a reload.
+    m.last=now
+    if(!m.warning){m.warning=flag;return}
+    Object.assign(g,{phase:'result',reason:'moderation',loser:m.actor,draw:false,deadline:null,queue:[],requests:[]})
+    return
+  }
   const latest={id:uniqueId(),from:m.actor,text,replyTo:body.replyTo||null,at:now,reactions:{}}
   g.messages.push(latest)
   g.turn++; m.sent=(m.sent||0)+1; m.last=now
@@ -151,10 +162,12 @@ export function act(g,user,body,now=Date.now()){
   check(m,'Join with the invite code first.',403)
   check(body.round===g.round,'This round has changed. Refresh to reconnect.',409)
   check(typeof body.nonce==='string'&&/^[\w-]{8,64}$/.test(body.nonce),'Missing request ID.')
-  const fingerprint=JSON.stringify([body.type,body.text,body.target,body.emoji,body.replyTo,body.phase])
+  const payload=JSON.stringify([body.type,body.text,body.target,body.emoji,body.replyTo,body.phase])
+  // Store only the digest. A blocked message must never be saved as a retry key.
+  const fingerprint=createHash('sha256').update(payload).digest('hex')
   const previous=g.seen.find(s=>s.id===body.nonce && s.user===user)
   if(previous){
-    check(previous.fingerprint===fingerprint,'This request ID was used already.',409)
+    check(previous.fingerprint===fingerprint||previous.fingerprint===payload,'This request ID was used already.',409)
     return
   }
   check(body.phase===g.phase,'The room has moved on.',409)
@@ -207,6 +220,7 @@ export function view(g,user,now=Date.now()){
     me:{id:m.actor,role:m.outsider?'Outsider':'Insider',brief:m.outsider?null:profile.brief},
     messages:g.messages,turn:g.turn,started:g.started,ballots:g.ballots,
   })
+  if(phase==='chat'&&m.warning)state.me.warning=m.warning
   if(phase==='chat') Object.assign(state,{
     requested:g.requests.includes(m.actor),requestCount:g.requests.length,
     typing:g.practice ? g.queue[0]?.from || null : null, due:g.practice ? g.queue[0]?.at||null : null,
@@ -214,7 +228,7 @@ export function view(g,user,now=Date.now()){
   })
   if(activeBallot(g)) Object.assign(state,{candidates:g.candidates,myVote:g.votes[m.actor]||null})
   if(phase==='result'){
-    state.result={loser:g.loser,draw:g.draw,
+    state.result={loser:g.loser,draw:g.draw,reason:g.reason||'vote',
       roles:Object.fromEntries(profiles(g).map(id=>[id,human(g,id)?.outsider?'Outsider':human(g,id)?'Insider':'Bot']))}
     state.later=source.notes.filter(n=>n.later)
   }

@@ -226,7 +226,7 @@ function apply(game){
   if(fresh&&game.phase==='result')feed.finish(game)
   if(transition && old){
     const announcement=document.createElement('div')
-    announcement.textContent=({chat:'Discussion is open.',vote:'Voting is open.',runoff:'The vote tied. A runoff is open.',result:'Round over. '+name(game.result?.loser)+' was kicked.'})[game.phase] || ''
+    announcement.textContent=({chat:'Discussion is open.',vote:'Voting is open.',runoff:'The vote tied. A runoff is open.',result:'Round over. '+name(game.result?.loser)+(game.result?.reason==='moderation'?' was removed by the moderator.':' was kicked.')})[game.phase] || ''
     $('spoken').append(announcement)
   }
   document.title=room.title+' · strateGC'
@@ -249,7 +249,7 @@ function apply(game){
     renderMessages(fresh)
     actions()
     updateTimer()
-    if(old?.phase==='lobby') roleSheet()
+    if(old?.phase==='lobby'&&game.phase==='chat') roleSheet()
     if(game.phase==='result'&&saved('party')===game.code){saved('party','');archive()}
   }
   schedule()
@@ -276,10 +276,26 @@ function renderSide(){
       <span><strong>${esc(c.name)}${me.id===c.id?' <em>You</em>':''}</strong><small>${result?result.roles[c.id]+' · '+(result.loser===c.id?'Kicked':'Winner'):esc(c.job)}</small></span></button>`).join('')+
     `</div><button class="history" data-do="notes">${icon('book')}<span>What was real?</span>${icon('arrow',16)}</button>
     ${btn('switchSide',icon('swap',18)+'Other perspectives','secondary full')}
+    ${btn('moderator',icon('shield',16)+'Chat moderator','modInfo')}
     <div class="disclosure">Fictional reenactment · Scripted bots</div>`
 }
 function roleSheet(){
   sheet('role','Your secret role',roleMarkup()+`<p>Find the outsider and keep suspicion off yourself. Whoever gets kicked loses. Everyone else wins.</p><small>Fictional reenactment · ${4-state.players} scripted bot${state.players===3?'':'s'}</small>`+btn('close','Back to chat','primary full'))
+}
+function moderationNotice(){
+  const warning=state.me.warning
+  if(!warning)return ''
+  const cause={abuse:'Personal attack',spam:'Repeated message',threat:'Threat'}[warning]
+  return `<div role="alert" class="modNotice">${icon('shield',21)}
+    <div><strong>${cause} blocked · Final warning</strong><small>Only you can see this. Another violation ends your round.</small></div>
+    ${ib('moderator','info','Moderator rules')}</div>`
+}
+function moderationSheet(){
+  sheet('moderator','Chat moderator',`<p class="lead">Challenge the story. Respect the player.</p>
+    <p>The automated moderator checks for personal attacks, threats and repeated spam. It can miss context. Friendly teasing, disagreement and asking for a vote are part of the game.</p>
+    <p><strong>First violation</strong><br>Your message is blocked and you get a private warning. It doesn’t use a turn.</p>
+    <p><strong>Second violation in the same round</strong><br>The moderator removes you immediately. The other three profiles win without a vote. A rematch starts fresh.</p>
+    <small>The moderator has no seat or vote. The host can’t remove a player.</small>`+btn('close','Got it','primary full'))
 }
 function actions(){
   const {phase,turn,practice,me,result,requested,requestCount}=state
@@ -289,13 +305,21 @@ function actions(){
   $('headTools').innerHTML=chat?btn('call',icon('vote',18)+(requested?'Called':'Vote'),'votebtn','title="Call a vote"'+(requested?' disabled':'')):''
   const label=chat?(practice?`Practice <i>·</i> ${turn}/6 messages`:`Discussion <i>·</i> <b class="time"></b>${requestCount?' · '+requestCount+'/'+state.players+' called a vote':''}`):phase==='result'?'Round over':`${phase==='vote'?'Voting':'Runoff'} <b class="time"></b>`
   $('status').innerHTML=`<div class="line"></div><button data-do="rules" class="roundlabel">${chat?icon(practice?'chat':'clock',15):icon('vote',16)}${label}</button>${btn('role',icon('lock',13)+role,'mobileRole')}<div class="line"></div>`
-  if(chat){$('action').innerHTML='';composer();return}
+  if(chat){
+    if($('action').dataset.warning!==(me.warning||'')||!$('action').hasChildNodes()){
+      $('action').innerHTML=moderationNotice()
+      $('action').dataset.warning=me.warning||''
+    }
+    composer();return
+  }
+  delete $('action').dataset.warning
   if(ballot()){
     const voted=state.myVote
     $('action').innerHTML=`<div class="outcome"><div><strong>${voted?'Vote locked':phase==='vote'?'Who doesn’t belong?':'Tie · Vote again'}</strong><p>${voted?'You voted for '+esc(name(voted))+'.':'Choose one profile to kick.'} <b class="time"></b></p></div>${btn('ballot',voted?'View vote':'Cast vote',voted?'secondary':'primary')}</div>`
   }else{
     const lost=me.id===result.loser
-    $('action').innerHTML=`<div class="outcome"><div><strong class="${lost?'lost':'won'}">${lost?'You were kicked':'You won!'}</strong><p>${lost?'The other three players win.':esc(name(result.loser))+' was kicked.'}</p></div>${btn('results','Results')+btn('again','Play again','primary')}</div>`
+    const reason=result.reason==='moderation'?'Moderator removed '+esc(name(result.loser))+'.':lost?'The other three players win.':esc(name(result.loser))+' was kicked.'
+    $('action').innerHTML=`<div class="outcome"><div><strong class="${lost?'lost':'won'}">${lost?'You were kicked':'You won!'}</strong><p>${reason}</p></div>${btn('results','Results')+btn('again','Play again','primary')}</div>`
   }
   if(!activeSheet) ballot()?ballotSheet():resultSheet()
   else if(activeSheet==='ballot'&&state.myVote) ballotSheet()
@@ -407,14 +431,17 @@ function resultSheet(){
   const lost=me.id===result.loser
   const newcomer=room.cast.find(p=>result.roles[p.id]==='Outsider')
   const last=ballots.at(-1)
+  const moderated=result.reason==='moderation'
+  const detail=moderated?'The moderator removed '+esc(name(result.loser))+' after a second violation. No vote was held.':
+    esc(name(result.loser))+' was kicked. '+(result.draw?'A draw settled the runoff.':'')
   const title=lost?'You were kicked':'You won!'
   sheet('results','Round results',`
     <div class="reveal">${art(result.loser)}
     <h2 class="${lost?'lost':'won'}">${title}</h2>
-    <p>${esc(name(result.loser))} was kicked. ${result.draw?'A draw settled the runoff.':''}<br>
+    <p>${detail}<br>
     ${esc(newcomer.name)} was the outsider.</p></div>
     <div class="choices">${room.cast.map(c=>`<div class="choice">
-      ${art(c.id)}<span>${esc(c.name)}${me.id===c.id?' · You':''}<small>${result.roles[c.id]} · ${last.counts[c.id]===undefined?'Not in runoff':last.counts[c.id]+' vote'+(last.counts[c.id]===1?'':'s')}</small></span>
+      ${art(c.id)}<span>${esc(c.name)}${me.id===c.id?' · You':''}<small>${result.roles[c.id]}${!last?'':last.counts[c.id]===undefined?' · Not in runoff':' · '+last.counts[c.id]+' vote'+(last.counts[c.id]===1?'':'s')}</small></span>
       <b class="${c.id===result.loser?'lost':'won'}">${c.id===result.loser?'Kicked':'Winner'}</b></div>`).join('')}
     </div>
     ${ballots.map((b,i)=>`<details><summary>${i?'Runoff':'First vote'} · ${b.abstained} abstained</summary><p>${Object.entries(b.counts).map(([id,n])=>esc(person(id).short)+' '+n).join(' · ')}</p></details>`).join('')}
@@ -512,6 +539,7 @@ async function click(b){
     case 'close':return close()
     case 'events':return away(listPage)
     case 'switchSide':return feed.openEvent(room.event)
+    case 'moderator':return moderationSheet()
     case 'away':close();return leaveAction?.()
     case 'rules':return sheet('rules','How to play',ruleCopy+btn('close','Got it','primary full'))
     case 'theme':return window.setAppearance(appearance().theme==='dark'?'light':'dark')
@@ -554,7 +582,7 @@ async function click(b){
     case 'menu':
       return sheet('menu','Chat options',
       btn('info',icon('info')+'Room information','menu')+btn('switchSide',icon('swap')+'Other perspectives','menu')+btn('role',icon('lock')+'Your secret role','menu')+
-      btn('theme','','menu')+btn('settings',icon('settings')+'Settings','menu')+
+      btn('moderator',icon('shield')+'Chat moderator','menu')+btn('theme','','menu')+btn('settings',icon('settings')+'Settings','menu')+
       btn('rules',icon('help')+'How to play','menu')+btn('receipt',icon('download')+'Save receipt','menu')+
       (state.practice?btn('restart',icon('again')+'Restart practice','menu'):btn('practice',icon('back')+'Return to practice','menu'))+
       btn('friends',icon('users')+'Play with friends','menu'))
