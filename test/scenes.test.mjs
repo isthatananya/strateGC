@@ -19,8 +19,13 @@ const practice = room => {
 };
 
 test('all rooms have enough distinct historical figures, linked facts and playable openers', () => {
-  assert.deepEqual(rooms.map(r => r.id), ['triple-alliance', 'telegraph-desk', 'nawabs-council', 'terms']);
+  assert.deepEqual(rooms.slice(0,4).map(r => r.id), ['triple-alliance', 'telegraph-desk', 'nawabs-council', 'terms']);
+  assert.equal(new Set(rooms.map(r=>r.id)).size,rooms.length);
   for (const room of rooms) {
+    assert.match(room.id,/^[a-z0-9-]+$/);
+    assert.ok(room.side && room.context && room.pin && room.notes.some(n=>!n.later),room.id);
+    assert.equal(room.chips.length,2);
+    assert.ok(room.cast.every(c=>typeof c.historical==='boolean'),room.id);
     const cast = new Set(room.cast.map(c => c.id));
     assert.equal(cast.size, 4);
     assert.ok(room.cast.filter(c => c.historical).length >= 2);

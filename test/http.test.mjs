@@ -15,7 +15,12 @@ async function browser(){
   const catalog=await fetch(root+'/api/catalog')
   const sid=catalog.headers.get('set-cookie')
   assert.match(sid,/HttpOnly/)
-  assert.equal((await catalog.json()).rooms.length,4)
+  const {rooms}=await catalog.json()
+  assert.ok(rooms.length>=4)
+  for(const r of rooms){
+    assert.ok(r.cast.every(c=>!('brief' in c||'challenge' in c||'answer' in c)))
+    assert.ok(r.notes.every(n=>!n.later))
+  }
   return async(path,body,status=200,origin=root)=>{
     const res=await fetch(root+path,{method:body?'POST':'GET',
       headers:{cookie:sid.split(';')[0],origin,'content-type':'application/json'},
@@ -87,8 +92,8 @@ test('the HTTP room service isolates sessions, locks voting and keeps results co
   assert.match(html,/<title>strateGC<\/title>/)
   const {rooms}=await (await fetch(root+'/api/catalog')).json()
   const ids=new Set(rooms.flatMap(room=>room.cast.map(c=>c.id)))
-  assert.equal(ids.size,16)
-  for(const id of ids){
+  assert.equal(ids.size,rooms.length*4)
+  for(const id of rooms.slice(0,4).flatMap(r=>r.cast.map(c=>c.id))){
     const portrait=await fetch(root+'/art/'+id+'.webp')
     assert.equal(portrait.status,200,id)
     assert.equal(portrait.headers.get('content-type'),'image/webp')

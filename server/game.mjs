@@ -8,7 +8,7 @@ export class GameError extends Error {
 export const check=(condition, message, status)=>{ if(!condition) throw new GameError(message, status) }
 export const sceneFor = id=>rooms.find(room=>room.id===id)
 export const catalog = rooms.map(({cast,notes,opener,...rest})=>({
-  ...rest, cast:cast.map(({brief,...publicCard})=>publicCard),
+  ...rest, cast:cast.map(({id,name,short,job,historical})=>({id,name,short,job,historical})),
   notes:notes.filter(n=>!n.later), preview:opener.at(-1).text
 }))
 const pick = a=>a[randomInt(a.length)]

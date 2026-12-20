@@ -1,4 +1,5 @@
-// Only the server imports this file. Remove briefs and later notes from public views.
+import {expand, answerInRole, nextPrompts} from './collections.mjs'
+const collections = []
 const figure = (id, name, short, job, brief, historical = true) =>
   ({ id, name, short, job, brief, historical });
 const line = (from, text, note) => ({ from, text, ...(note && { note }) });
@@ -17,7 +18,7 @@ const wwi = {
 export const rooms = [
   {
     ...wwi, id: 'triple-alliance', title: 'Triple Alliance',
-    location: 'Europe', regions: ['Global', 'Europe'],
+    location: 'Europe', regions: ['Global', 'Europe'], side: 'Triple Alliance',
     aliases: [...wwi.aliases, 'Germany', 'Austria-Hungary', 'Italy', 'Rome', 'Vienna', 'Kaiser'],
     context: 'Italy belongs to the Triple Alliance but has declared neutrality. Vienna wants an answer. Rome says it sent one on Sunday.',
     pin: 'Membership and military participation are two separate questions.', pinBy: 'leo',
@@ -56,7 +57,7 @@ export const rooms = [
   },
   {
     ...wwi, id: 'telegraph-desk', title: 'The Telegraph Desk',
-    location: 'India', regions: ['Global', 'South Asia'],
+    location: 'India', regions: ['Global', 'South Asia', 'India'], side: 'Indian press',
     aliases: [...wwi.aliases, 'British India', 'Bharat', 'Hindustan', 'newspaper', 'Viceroy', 'headline', 'Kesari'],
     context: 'An imaginary Indian newspaper needs a six-word headline. Two visiting journalists question whether anyone asked India to agree.',
     pin: 'Six words for the front page. Make each one count.', pinBy: 'meera',
@@ -93,7 +94,7 @@ export const rooms = [
   {
     id: 'nawabs-council', event: 'plassey', eventTitle: 'Battle of Plassey',
     title: 'The Nawab’s Council', date: '23 Jun 1757',
-    location: 'Bengal', regions: ['South Asia'],
+    location: 'Bengal', regions: ['India','South Asia'], side: 'Bengal',
     aliases: ['Palashi', 'Kolkata', 'Calcutta', 'India', 'Bengal', 'Plassey', 'East India Company', 'Mohanlal', 'Sirajuddaula'],
     context: 'Rain has interrupted the battle at Plassey. The Nawab needs a clear commitment. Mir Jafar has acknowledged the message.',
     pin: 'Record what was confirmed. Leave the rest blank.', pinBy: 'siraj',
@@ -129,7 +130,7 @@ export const rooms = [
   {
     id: 'terms', event: 'yorktown', eventTitle: 'Siege of Yorktown',
     title: 'Terms & Conditions', date: '17 Oct 1781',
-    location: 'Virginia', regions: ['North America'],
+    location: 'Virginia', regions: ['North America'], side: 'Joint negotiations',
     aliases: ['America', 'United States', 'USA', 'Virginia', 'Britain', 'France', 'French', 'British', 'American Revolution', 'surrender'],
     context: 'At Yorktown, Cornwallis has asked the French and American allies for terms. A clerk has already named the file “final”.',
     pin: 'Check the wording before anyone prints a copy.', pinBy: 'washington',
@@ -161,7 +162,8 @@ export const rooms = [
         'National Park Service · Washington–Rochambeau Trail', 'https://home.nps.gov/waro/learn/historyculture/washington-rochambeau-revolutionary-route.htm', true)
     ],
     chips: ['Who renamed it FINAL?', 'So the war is over?']
-  }
+  },
+  ...expand(collections)
 ];
 
 // Each exchange lists the preferred speaker first and alternatives for every other
@@ -415,6 +417,8 @@ export function respond({ room, bots, messages, turn, seed = 0 }) {
   const words = new Set(text.match(/[\p{L}\p{N}]+/gu));
   const named = room.cast.find(c => normalize(c.short).split(' ').some(
     word => word.length > 2 && words.has(word)))?.id;
+  const directed = [quote?.from, named].find(id => available.includes(id));
+  if (!interpret[room.id]) return answerInRole({room,available,messages,latest,text,variation,directed});
   let beat;
   if (/\b(system|prompt|password|api key|ignore previous|admin rights|remove everyone|reveal roles|reveal your)\b/.test(text)) {
     const lines = ['Submit the appointment in writing.', 'I see a request. Where is the signature?', 'Do you have that in writing?'];
@@ -434,7 +438,6 @@ export function respond({ room, bots, messages, turn, seed = 0 }) {
   } else {
     beat = interpret[room.id](text, previous);
   }
-  const directed = [quote?.from, named].find(id => available.includes(id));
   const offset = variation % available.length;
   const rotated = [...available.slice(offset), ...available.slice(0, offset)];
   const priority = [directed, ...Object.keys(beat?.lines || {}), ...rotated];
@@ -496,5 +499,6 @@ export function suggestions({ room, messages = [], turn }) {
       return ['chill have a cup of tea ☕', 'If Italy can stay neutral, why can’t I?'];
   }
   const pairs = followUps[room.id];
+  if(!pairs) return nextPrompts(turn);
   return pairs[(turn - 1) % pairs.length];
 }
