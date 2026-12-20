@@ -7,6 +7,7 @@
     <a href="#quick-start">Quick start</a> ·
     <a href="#play-with-friends">Play with friends</a> ·
     <a href="#how-to-win">How to win</a> ·
+    <a href="#missions-and-cast-cards">Missions</a> ·
     <a href="docs/History.md">Historical sources</a> ·
     <a href="docs/PRD.md">PRD</a>
   </p>
@@ -17,6 +18,8 @@ It’s 1914. Italy is still in the Triple Alliance group chat, but it has declar
 **strateGC** is a historical social deduction game for two or three friends, with a solo practice mode. One human enters as themselves behind a borrowed profile. The others play historical figures with private goals. Scripted characters fill the remaining seats.
 
 [![The Discover feed with separate Allied and Nazi German chats for the Battle of Britain](docs/desktop.png)](docs/desktop.png)
+
+**Light or dark?** Use the moon or sun at the top of Discover, or open the three-dot menu in a chat. **Settings → Appearance → Device** follows your system theme. Your choice stays in this browser. PNG receipts keep the same light background in either mode.
 
 ## Quick start
 
@@ -72,6 +75,27 @@ Stay in character, look for clues that someone belongs to another era, and keep 
 
 Everyone, including bots, can vote or be kicked. You can’t vote for yourself. Missed votes count as abstentions. The profile with the most votes is out. If the lead is tied, everyone votes again from the tied profiles. If the runoff ties, the game randomly selects one of those still tied. The reveal shows totals and roles while keeping individual votes private.
 
+### Chat moderator
+
+The automated moderator checks for direct insults, threats and repeated spam. The first flagged message is blocked and you get a private warning. A second violation in the same round removes you immediately. **You lose and the other three profiles win.** There’s no ballot in that case. Warnings reset on a rematch.
+
+The host has no kick button. The moderator works from English and Romanized Hinglish patterns and can miss context. Open **Chat moderator** from the chat menu to see the rules.
+
+## Missions and cast cards
+
+Tap **Missions** beside the pinned message. You can earn up to **80 XP** in a round decided by vote. Send at least one accepted message to qualify.
+
+| Action | Reward |
+| --- | --- |
+| Join the discussion | 10 XP |
+| Use **Reply** to question your assigned character. Include at least three letters and end with a question mark. | 20 XP and their cast card |
+| Predict the kick before voting begins | 20 XP for a correct guess |
+| Survive the vote | 30 XP |
+
+Predictions are private. You can pick yourself and still vote for somebody else. Moderator removals award no XP or cards to anyone. Every 100 XP earns a level. Open **My profile → Cast collection** to see your characters and best streak. XP, cards and streaks stay on your device.
+
+[![A private historical role, side missions and the Salt March chat in dark mode](docs/chat-dark.png)](docs/chat-dark.png)
+
 ## Explore the timeline
 
 **25 events · 52 chats · 31 BCE to 1992.** Open **Timeline** to browse in date order. Search by person, place, year or side. Follow topics to personalize **For you**, bookmark an event for later, or tap a portrait to find that person’s chats.
@@ -91,7 +115,7 @@ Imphal and Kohima appear in both the Indian history and World War II collections
 
 <p align="center">
   <img src="docs/mobile.png" width="300" alt="Discover on mobile">
-  <img src="docs/chat-mobile.png" width="300" alt="Fighter Command group chat on mobile">
+  <img src="docs/chat-mobile.png" width="300" alt="Triple Alliance group chat in dark mode">
 </p>
 
 </details>
@@ -101,7 +125,7 @@ Imphal and Kohima appear in both the Indian history and World War II collections
 - **Local network.** Use a trusted private network. Friends need the host’s network address. On their devices, `127.0.0.1` points to their own device. If the automatic address is wrong, use the host’s Wi-Fi IPv4 address and port 4381 with the Windows Wi-Fi launcher. Some guest networks block connections between devices.
 - **Configuration.** Copy [.env.example](.env.example) to `.env` and start with `node --env-file=.env server/start.mjs`. The defaults are `HOST=127.0.0.1`, `PORT=4173` and `ROOM_DB=.data/rooms.sqlite`. Set `HOST=0.0.0.0` to listen on all network interfaces. The Windows launchers use separate ports and databases.
 - **On the server.** SQLite stores matches, messages, session IDs, roles and votes. Rooms expire after 24 hours of inactivity. Interest signals expire after 24 hours. Players see aggregate interest counts and their own selection.
-- **In the browser.** Bookmarks, follows, recent chats and up to 200 results stay local. Clearing local history leaves shared matches and interest signals intact. Check a receipt for friends’ messages before sharing it.
+- **In the browser.** Bookmarks, follows, recent chats, up to 200 results, progress and the IDs of rewarded rounds stay local. Clearing local history resets progress and cards. Shared matches and interest signals remain intact. Check a receipt for friends’ messages before sharing it.
 - **Deployment.** The game is designed for small private groups. Run one Node process with a persistent, writable database outside `public/`. Behind an HTTPS reverse proxy, preserve the original `Host` header, set `X-Forwarded-Proto`, and route the site and `/api` to the same process.
 
 ## Development
@@ -113,12 +137,13 @@ npm run check
 npm test
 ```
 
-The v2.2 suite includes **111 tests** covering the catalog, discovery, roles, bot replies, ballots, rematches, HTTP sessions, interest counts and isolation between opposite sides.
+The v2.3 suite includes **133 tests** covering discovery, roles, bot replies, ballots, moderation, private missions, XP, rematches, HTTP sessions, interest counts and isolation between opposite sides.
 
 | Code | Responsibility |
 | --- | --- |
 | [public/](public/) | Feed, chat, voting, local preferences and PNG receipts |
 | [server/game.mjs](server/game.mjs) | Private role assignments, timers, ballots and player-specific views |
+| [server/moderation.mjs](server/moderation.mjs) and [server/challenges.mjs](server/challenges.mjs) | Message checks, private objectives and XP awards |
 | [server/content/](server/content/), [scenes.mjs](server/scenes.mjs) and [collections.mjs](server/collections.mjs) | Historical casts, source notes, fictional dialogue and scripted replies |
 | [server/start.mjs](server/start.mjs) | HTTP routes, anonymous sessions and SQLite persistence |
 | [test/](test/) | Automated checks using the Node.js test runner |
