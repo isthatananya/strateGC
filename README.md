@@ -3,6 +3,7 @@
   <h1>strateGC</h1>
   <p><strong>Strategy + group chat</strong></p>
   <p>One outsider. Four profiles. One kick. Three winners.</p>
+  <p><strong><a href="https://strategc-production.up.railway.app/events">Play strateGC online</a></strong></p>
   <p>
     <a href="#quick-start">Quick start</a> ·
     <a href="#play-with-friends">Play with friends</a> ·
@@ -22,6 +23,10 @@ It’s 1914. Italy is still in the Triple Alliance group chat, but it has declar
 **Light or dark?** Use the moon or sun at the top of Discover, or open the three-dot menu in a chat. **Settings → Appearance → Device** follows your system theme. Your choice stays in this browser. PNG receipts keep the same light background in either mode.
 
 ## Quick start
+
+Open [strateGC online](https://strategc-production.up.railway.app/events) in your browser. Choose a historical group chat for solo practice or use **Play together** to invite friends. You can play from different networks. The first visit after a quiet period may take a few seconds while the server wakes up.
+
+### Run your own server
 
 You need [Node.js 24 or later](https://nodejs.org/). The game uses built-in Node modules and SQLite. You can run it without installing packages, creating an account or supplying an API key.
 
@@ -52,7 +57,7 @@ Open [localhost:4173](http://127.0.0.1:4173). You can also run `node server/star
 
 ## Play with friends
 
-1. **Start one server** for the group. On Windows, use the Wi-Fi launcher for separate devices. For a game on one computer, use separate browsers or browser profiles. Two tabs in the same profile share one seat.
+1. **Open [the live game](https://strategc-production.up.railway.app/events)** or start one local server for the group. On Windows, use the Wi-Fi launcher for separate devices on your network. For a game on one computer, use separate browsers or browser profiles. Two tabs in the same profile share one seat.
 2. **Choose a perspective.** Tap **Play together** on an event card, pick a group chat and select **Create private room**. Everyone in the match joins that chat. The other side has its own cast, conversation and vote.
 3. **Invite one or two friends.** In the lobby, use **Invite link** to send a prefilled code. Your friends tap **Join room** to confirm. Alternatively, share the address printed beside **Same Wi-Fi** and the six-character code. They can enter it under **Play with friends → Join room**.
 4. **Start game** once everyone is seated. Joining closes when the host starts. If you disconnect, reopen the same address in the same browser profile. The clock keeps running.
@@ -127,6 +132,7 @@ Imphal and Kohima appear in both the Indian history and World War II collections
 - **On the server.** SQLite stores matches, messages, session IDs, roles and votes. Rooms expire after 24 hours of inactivity. Interest signals expire after 24 hours. Players see aggregate interest counts and their own selection.
 - **In the browser.** Bookmarks, follows, recent chats, up to 200 results, progress and the IDs of rewarded rounds stay local. Clearing local history resets progress and cards. Shared matches and interest signals remain intact. Check a receipt for friends’ messages before sharing it.
 - **Deployment.** The game is designed for small private groups. Run one Node process with a persistent, writable database outside `public/`. Behind an HTTPS reverse proxy, preserve the original `Host` header, set `X-Forwarded-Proto`, and route the site and `/api` to the same process.
+- **Railway.** Build the root [Dockerfile](Dockerfile) with one replica. Mount a persistent volume at `/data`, set `ROOM_DB=/data/rooms.sqlite` and `PORT=8080`, and route the HTTPS domain to port 8080. Use `/` as the health check. The live service uses idle sleep. To publish an update from a linked checkout, verify the target with `railway status`, run `npm run check` and `npm test`, then run `railway up --service strategc --environment production`.
 
 ## Development
 
