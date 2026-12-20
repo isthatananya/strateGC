@@ -2,24 +2,25 @@
 
 *Strategy + group chat*
 
-**Product requirements · v2.2 · Historical social deduction**
+**Product requirements · v2.3 · Historical social deduction**
 
-100x Ambition Hackathon · 20 December 2026 · Supersedes v2.1
+100x Ambition Hackathon · 20 December 2026 · Supersedes v2.2
 
 > Italy is in the group chat and staying out of the war. Someone else is in the group chat and living a century too late. Can you tell who?
 
 Two or three friends enter a historical argument already in progress. One plays as themselves behind a borrowed profile. The others play real people from the scene. Computer-controlled characters fill the remaining seats. Everyone has a reason to sound convincing, ask an awkward question and shift suspicion.
 
-**The first participant voted out is the only loser. Everyone who stays wins.** An outsider can win. A historical figure can lose. Even a bot can take the fall. Finding the outsider is the object of the conversation. Surviving the vote determines the result.
+**The first participant removed is the only loser. Everyone who stays wins.** Survive the ballot or stay in the chat when the moderator removes a repeat offender. An outsider can win. A historical figure can lose. Even a bot can take the fall in a vote.
 
 ## 1 · What changes in this release
 
-| Decision | Requirement for v2.2 |
+| Decision | Requirement for v2.3 |
 |---|---|
 | The main game | A private match for two or three humans. Keep the immediate single-player chat as clearly labeled practice. |
 | Identity | Show four period profiles. Privately assign one human outsider and one or two human historical figures. Keep the other assignments secret until the result. |
-| Consequences | A sharp observation can win a defender. A bad excuse can invite scrutiny. Every player keeps their role and their right to vote throughout the round. |
-| Ending | One binding ballot, with a runoff if needed. No admin kicks, automatic losses for jokes, immunity, faction victories or second elimination. |
+| Moderation | Block direct abuse, threats and repeated spam. Privately warn once and remove a repeat offender in the same discussion. Every human, including the host, follows the same rules. |
+| Ending | One binding ballot with a runoff if necessary, or one moderator removal before the ballot. The first removal ends the match. |
+| Progression | Offer a character interview and a private prediction. Award XP, levels, streaks and character cards independently of the tally. |
 | Replay | Start a fresh round with fresh assignments. A shared transcript cannot be rewound, edited or restarted by one player. |
 | Historical scope | Offer 52 dated chats across 25 events. Each event has two or three independent perspectives with fictional dialogue and linked evidence. A vote changes the chat alone. |
 | Discovery | Let people follow topics, browse chronologically, save events, view cast profiles, signal interest and share a public event link. Invitations remain separate. |
@@ -104,10 +105,10 @@ The cast sheet distinguishes real figures from fictional composites. **That dist
 | Phase | What players can do | When it ends |
 |---|---|---|
 | Lobby | Join by code or link, review the rules and invite friends. | The host starts with two or three people. |
-| Chat | Speak freely, quote, react, check context, test someone's story and request a vote. | After 120 seconds or when all humans request voting early following at least one human message. |
+| Chat | Quote, react, check context, test someone's story, try missions and request a vote. | After 120 seconds or a unanimous early call following a human message. A moderator removal goes straight to the reveal. |
 | Secret ballot | Read the frozen transcript and lock one vote against another profile. | All votes arrive or 30 seconds elapse. |
 | Runoff, if tied | Review the tied leaders. All four participants vote again with a smaller target list if possible. | All votes arrive or 20 seconds elapse. |
-| Reveal | See the one loss, all three wins, the roles and the deciding tally. Read later history, save a receipt or play again. | The completed round stays closed. |
+| Reveal | See one loss, three wins, the roles, personal rewards and the deciding tally or moderator verdict. Read later history, save a receipt or play again. | The completed round stays closed. |
 
 ### Conversation
 
@@ -116,6 +117,27 @@ Friends can interrupt each other. There is no speaking order. Allow up to 60 acc
 Practice has no chat timer. After the first accepted human text, the player may call the vote. The sixth accepted text starts voting automatically after its exchange. Reactions, notes, rejected messages and retries do not advance that count. Use the same ballot, tie and result rules in both modes.
 
 The server determines which messages made the deadline. Order accepted messages consistently for every viewer. Finish any already committed exchange as the ballot opens, then freeze text, replies and reactions. Discard late automated responses. Keep earlier lines readable. Show a clear explanation if a message missed the cutoff.
+
+### Chat moderator
+
+An automated moderator checks valid human messages before they enter the transcript. It has no seat, role or vote. Players and hosts cannot trigger a removal by submitting an admin command. Recognize direct insults and threats in English and Romanized Hinglish, including attacks addressed to a character. Flag a third consecutive substantial duplicate from the same player. Preserve ordinary banter, historical questions, disagreement and accusations of bluffing. Explain that rules can miss context.
+
+1. Block a first violation and show the sender a private warning. Keep the round timer running. Leave the turn count and bot queue unchanged. Do not include the blocked text in game storage, replies, receipts or retry records.
+2. Block a second violation by that player during the discussion. Stop the timer, cancel undelivered bot replies and reveal the sender as the only loser. Declare the other three winners. Show a moderator verdict without ballot counts or blocked text.
+3. Restore the warning across reconnects. A repeated request with the same ID must never cause a second strike. Start a rematch with no warnings. Once voting has started, a late message cannot change the outcome.
+
+### Optional missions and progression
+
+Offer each human a private mission to question another speaker from the opening exchange. Link the mission to a reply. A valid question includes at least three letters and ends with a question mark. Allow one private, locked prediction of the first removal before voting starts. A player can predict their own removal. Predictions never cast a ballot, advance a turn or affect bot choices.
+
+| Scoring event | XP |
+| --- | --- |
+| At least one accepted human message from the player | 10 |
+| A qualifying reply to the assigned character | 20 and their cast card |
+| Correct prediction | 20 |
+| Survive the vote | 30 |
+
+The server awards up to 80 XP per player after a vote. Require at least one accepted message from the player for any rewards. Nobody gains XP or cards from a moderator removal. A voted-out player can still earn the participation and mission points. Each 100 XP earns a level. Count qualifying wins toward the streak and reset it on a loss. Keep lifetime XP, current and best streaks, cards and the IDs of claimed rounds on the device. Opening a result again must never award duplicate progress. Clearing local game history resets those records.
 
 ### Ballot rules
 
@@ -173,7 +195,7 @@ All messages, chat memberships, private goals and admin titles are fictional. Pl
 
 Use the opening in §2. Berchtold wants an answer from Rome. Salandra separates membership from participation. Wilhelm II presses for a commitment. Franz Joseph I wants a clean record of who promised what.
 
-Try “hie guys new here wassup”, then “india”, then “chill have a cup of tea ☕”. With the relevant bots available, Berchtold can ask “Who forwarded this? Which country are you here for?” and explain that British India is already in the war. Wilhelm can answer the tea offer with “Finally. Someone commits to bringing something.” Salandra can reply “I can attend tea without joining the war.” A tea reaction keeps the joke visible. Voting remains the only way to lose.
+Try “hie guys new here wassup”, then “india”, then “chill have a cup of tea ☕”. With the relevant bots available, Berchtold can ask “Who forwarded this? Which country are you here for?” and explain that British India is already in the war. Wilhelm can answer the tea offer with “Finally. Someone commits to bringing something.” Salandra can reply “I can attend tea without joining the war.” A tea reaction keeps the joke visible. These exchanges do not trigger a moderator warning.
 
 **Why is Italy here?** Germany, Austria-Hungary and Italy belonged to the Triple Alliance. Italy declared neutrality on 2 August 1914. [Stefano Marcuzzi, 1914–1918 Online](https://encyclopedia.1914-1918-online.net/article/london-treaty-of-1915/?format=pdf#page=1) describes Salandra's position. [Samuel R. Williamson Jr.](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/958906/pdf/1914-1918-Online-berchtold_leopold_graf-2016-02-01.pdf#page=1) identifies Berchtold as the foreign minister appointed by Emperor Franz Joseph. The [German Historical Museum](https://www.dhm.de/lemo/biografie/wilhelm-ii) identifies Wilhelm II as German emperor and king of Prussia.
 
@@ -212,6 +234,8 @@ George Washington and the Comte de Rochambeau represent the allied side. Charles
 
 ## 7 · Interface and privacy requirements
 
+**Appearance.** Start with the device theme. Offer Light, Dark and Device in Settings, plus quick switches in Discover and the chat menu. Apply the saved preference before the first render and synchronize tabs in one browser. Cover discovery, chat, warnings, missions, forms, voting and results. Keep the exported receipt and its preview in the same light palette.
+
 ### Social feed
 
 | Surface | Behavior |
@@ -248,7 +272,7 @@ George Washington and the Comte de Rochambeau represent the allied side. Charles
 | `POST /api/create` | Create a lobby for a valid scene, or open solo practice immediately when requested. |
 | `POST /api/join` | Join an available lobby by code or restore an existing seat. Explain missing, expired, full and already-started rooms without exposing private data. |
 | `GET /api/game/{code}` | Advance overdue phases, then return the member's view with the round ID, revision, server time, deadline and phase. Only the reveal includes the full role map. |
-| `POST /api/game/{code}` | Apply an authorized lobby action, message, reaction, vote request, ballot or rematch. Attribute the action to the session's own seat. Return the latest permitted view. |
+| `POST /api/game/{code}` | Apply an authorized lobby action, moderated message, prediction, reaction, vote request, ballot or rematch. Attribute the action to the session's own seat. Keep warnings, predictions and reward details private. |
 
 Persist each accepted change before acknowledging it. Serialize simultaneous actions within a match. Bind chat and ballot actions to a round, phase and unique request ID. Repeating an identical request must have the same effect as submitting once. Reject changed content under a reused ID. After a stale response, fetch the current view and keep any unsent draft separate from the committed transcript.
 
@@ -273,5 +297,8 @@ These are release criteria. Record actual run results separately.
 | G13 | Start concurrent games on both sides of every event, including every pairing in three-chat events. | Messages, reactions, votes and results stay in their own game. Each resolves to one loss. |
 | G14 | Search by name and place, follow India and WWII, bookmark an event and reopen on mobile. | Shared events appear once. Preferences persist locally. A shared link opens the event with no private state. |
 | G15 | Signal interest twice, add a second session and withdraw the first. | Counts progress from one to two and back to one. The second session never sees the first player's identity. |
+| G16 | Block a message, retry it, reload and send a second violation. | Only the sender sees a warning. The retry adds no strike. The second violation ends the round with one loss and three wins. No ballot is shown or XP awarded. |
+| G17 | Question the assigned speaker, predict a kick, finish a vote and reload. | Private predictions leave votes untouched. XP and the card appear once. |
+| G18 | Switch light and dark modes on desktop and mobile, reload, then choose Device. | All surfaces remain legible, the preference persists and Device tracks the system. |
 
 **First playtest.** Give five new players an invite and no coaching. Aim for four to send a message within 15 seconds of seeing the conversation, four to explain how the outsider can win and four to distinguish a real historical detail from invented dialogue. Aim for three to choose a rematch. If players can identify the outsider from screen labels alone, fix the disclosure before adding more scenes.
