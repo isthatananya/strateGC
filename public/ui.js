@@ -1,4 +1,11 @@
 const paths={
+ home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+ timeline:'M5 3v18M9 6h11M9 12h8M9 18h11M3 6h4M3 12h4M3 18h4',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20Z',
+ share:'M8 10l8-5M8 14l8 5M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ shuffle:'M3 6h3q3 0 6 6t6 6h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4',
+ swap:'M3 8h18l-5-5M21 16H3l5 5',
+ account:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15.4 9a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0M5 19q7-9 14 0',
  search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
  filter:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m0 3h.01',
@@ -37,7 +44,7 @@ const pictures=new Map()
 const portraits=new Map(Object.entries({
   'Mohandas Gandhi':'por-gandhi', 'Shivaji':'por-shivaji','Jawaharlal Nehru':'por-nehru',
   'Babur':'por-babur','Napoleon Bonaparte':'por-napoleon','George Washington':'washington',
-  'Charles Cornwallis':'cornwallis','Comte de Rochambeau':'rochambeau'
+  'Charles Cornwallis':'cornwallis','Comte de Rochambeau':'rochambeau','Neville Chamberlain':'por-chamberlain'
 }))
 const palette=['#15695f','#924122','#344c81','#7d415c','#896126','#3f6750','#5f4b85','#365d74']
 function seal(label,shade,group=false){

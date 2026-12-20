@@ -7,11 +7,29 @@
 <link rel="preload" href="/art/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/art/logo.svg?v=21" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/feed.css">
 </head>
 <body>
-<div id="shell">
+<div id="discover" hidden>
+  <header id="socialTop"><div>
+    <button class="brand" data-do="feedPage" data-value="home" aria-label="strateGC home"><img src="/art/logo.svg?v=21" width="40" height="40" alt=""><span>strate<b>GC</b></span></button>
+    <label class="search"><span data-icon="search"></span><input id="find" type="search" placeholder="Search events, people and places" aria-label="Search events, people and places" autocomplete="off"></label>
+    <div class="socialTools"><button data-do="friends" class="primary"><span data-icon="users"></span>Play with friends</button><button class="icon" data-do="profile" aria-label="My profile" data-icon="account"></button></div>
+  </div></header>
+  <div class="feedLayout">
+    <aside id="feedRail"><nav id="feedNav" aria-label="Explore"></nav><div id="railMore"></div></aside>
+    <main id="feedCenter">
+      <div id="stories"></div>
+      <div id="feedHead"></div>
+      <div id="feedCards"></div>
+    </main>
+    <aside id="mine" aria-label="My activity"></aside>
+  </div>
+</div>
+<div id="shell" hidden>
  <aside id="nav" aria-label="Events">
-   <a class="brand" href="/" aria-label="strateGC"><img width="42" height="42" src="/art/logo.svg?v=21" alt=""><span>strate<b>GC</b></span></a>
+   <button class="brand" data-do="events" aria-label="strateGC home"><img width="42" height="42" src="/art/logo.svg?v=21" alt=""><span>strate<b>GC</b></span></button>
+   <button class="feedReturn" data-do="events"><span data-icon="back"></span>Explore events</button>
    <div id="party"></div>
    <div id="finder"><div class="search"><span data-icon="search"></span><input type="search" id="search" autocomplete="off" placeholder="Search events" aria-label="Search events"><button type="button" data-do="filter" aria-label="Filter by region" title="Filter by region" data-icon="filter"></button></div><div id="regions" hidden></div></div>
    <nav id="events"></nav>
