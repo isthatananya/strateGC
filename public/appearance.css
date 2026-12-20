@@ -1,0 +1,24 @@
+.palette{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--panel2);margin:12px 0 22px}
+.palette button{display:flex;gap:6px;min-height:43px;flex:1;font-size:14px;font-weight:600;color:var(--sub);border-radius:13px}
+.palette [aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px #061f201c;color:var(--mint)}
+#socialTop .socialTools{gap:9px}
+#socialTop button[data-do="theme"]{color:var(--sub);background:var(--panel2)}
+#socialTop button[data-do="theme"]:hover{background:var(--pale);color:var(--mint)}
+#socialTop button[data-do="theme"] svg{width:21px;height:21px}
+@media(min-width:986px) and (max-width:1140px){
+ #socialTop .socialTools{gap:6px}
+ #socialTop .socialTools button.primary{padding-inline:11px;gap:5px;white-space:nowrap}
+ #socialTop .socialTools .icon{width:37px;height:37px}
+}
+@media(max-width:420px){
+ #socialTop .socialTools{gap:5px}
+ #socialTop .socialTools .primary{padding-inline:10px}
+ #socialTop .brand{font-size:21px}
+}
+@media(max-width:365px){
+ #socialTop .brand{font-size:19px;gap:4px}
+ #socialTop .brand img{width:27px;height:27px}
+ #socialTop .socialTools .primary{font-size:11px;padding-inline:7px;white-space:nowrap}
+ #socialTop .socialTools .icon{width:33px;height:33px}
+ .palette button{flex-direction:column;gap:3px;min-height:55px;font-size:13px}
+}

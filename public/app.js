@@ -21,6 +21,26 @@ const roleVisible=()=>sessionStorage.getItem('hide-role')!=='yes'
 let state,room,rooms=[],lanOrigin,offset=0,pollTimer,generation=0,working=false,activeSheet='',replyTo,noticeTimer,offline=false,selected='',region='All',showingList=false,follow=true
 let pending, retried=false, accessibleCount=0, leaveAction,feed
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
+const appearance=()=>document.documentElement.dataset
+function updateThemeTools(){
+  const dark=appearance().theme==='dark'
+  const label=dark?'Switch to light mode':'Switch to dark mode'
+  for(const button of document.querySelectorAll('[data-do="theme"]')){
+    button.title=label
+    button.setAttribute('aria-label',label)
+    button.innerHTML=icon(dark?'sun':'moon',20)+(button.classList.contains('menu')?label:'')
+  }
+  for(const button of document.querySelectorAll('[data-do="palette"]')){
+    button.setAttribute('aria-pressed',String(button.dataset.value===appearance().appearance))
+  }
+}
+function palette(){
+  return '<h3>Appearance</h3><div class="palette" role="group" aria-label="Appearance">'+
+    [['system','display','Device'],['light','sun','Light'],['dark','moon','Dark']].map(([value,i,label])=>
+      btn('palette',icon(i,17)+label,'','data-value="'+value+'"')).join('')+'</div>'
+}
+window.addEventListener('appearancechange',updateThemeTools)
+updateThemeTools()
 function notice(text,delay=3500){
   clearTimeout(noticeTimer)
   $('toast').textContent=text
@@ -34,6 +54,7 @@ function sheet(id,title,html){
   $('mtitle').textContent=title
   $('content').innerHTML=html
   activeSheet=id
+  updateThemeTools()
   if(!dialog.open) dialog.showModal()
   dialog.scrollTop=0
 }
@@ -493,7 +514,9 @@ async function click(b){
     case 'switchSide':return feed.openEvent(room.event)
     case 'away':close();return leaveAction?.()
     case 'rules':return sheet('rules','How to play',ruleCopy+btn('close','Got it','primary full'))
-    case 'settings':return sheet('settings','Settings',`<p>Practice games resume on this browser. Private seats stay reserved through the round. The server keeps rooms for up to 24 hours after activity.</p>
+    case 'theme':return window.setAppearance(appearance().theme==='dark'?'light':'dark')
+    case 'palette':return window.setAppearance(value)
+    case 'settings':return sheet('settings','Settings',palette()+`<p>Practice games resume on this browser. Private seats stay reserved through the round. The server keeps rooms for up to 24 hours after activity.</p>
       <p>Saved events, followed topics, recent chats and round totals stay in this browser. Clearing history removes them too.</p>
       <p>“I’m in” adds to an anonymous count on this server for 24 hours. Tap again to withdraw. Clearing local history leaves these signals in place until they expire.</p>
       <p>Chat is fictional. Bots use scripted responses. No messages go to a model provider.</p>${btn('forget','Forget local game history','secondary full')}`)
@@ -531,6 +554,7 @@ async function click(b){
     case 'menu':
       return sheet('menu','Chat options',
       btn('info',icon('info')+'Room information','menu')+btn('switchSide',icon('swap')+'Other perspectives','menu')+btn('role',icon('lock')+'Your secret role','menu')+
+      btn('theme','','menu')+btn('settings',icon('settings')+'Settings','menu')+
       btn('rules',icon('help')+'How to play','menu')+btn('receipt',icon('download')+'Save receipt','menu')+
       (state.practice?btn('restart',icon('again')+'Restart practice','menu'):btn('practice',icon('back')+'Return to practice','menu'))+
       btn('friends',icon('users')+'Play with friends','menu'))

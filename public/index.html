@@ -4,17 +4,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>strateGC</title>
 <meta name="theme-color" content="#075e54">
+<script src="/appearance.js"></script>
 <link rel="preload" href="/art/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/art/logo.svg?v=21" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/feed.css">
+<link rel="stylesheet" href="/dark.css">
+<link rel="stylesheet" href="/appearance.css">
 </head>
 <body>
 <div id="discover" hidden>
   <header id="socialTop"><div>
     <button class="brand" data-do="feedPage" data-value="home" aria-label="strateGC home"><img src="/art/logo.svg?v=21" width="40" height="40" alt=""><span>strate<b>GC</b></span></button>
     <label class="search"><span data-icon="search"></span><input id="find" type="search" placeholder="Search events, people and places" aria-label="Search events, people and places" autocomplete="off"></label>
-    <div class="socialTools"><button data-do="friends" class="primary"><span data-icon="users"></span>Play with friends</button><button class="icon" data-do="profile" aria-label="My profile" data-icon="account"></button></div>
+    <div class="socialTools">
+      <button data-do="friends" class="primary"><span data-icon="users"></span>Play with friends</button>
+      <button class="icon" data-do="theme" aria-label="Switch theme"></button>
+      <button class="icon" data-do="profile" aria-label="My profile" data-icon="account"></button>
+    </div>
   </div></header>
   <div class="feedLayout">
     <aside id="feedRail"><nav id="feedNav" aria-label="Explore"></nav><div id="railMore"></div></aside>

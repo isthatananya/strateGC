@@ -1,0 +1,204 @@
+/* Overrides for both the social feed and the game. Keep the receipt artwork
+   unchanged so that the preview always matches the downloaded file. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b141a;
+  --panel: #111b21;
+  --panel2: #202c33;
+  --card: #202c33;
+  --border: #2d3e47;
+  --sub: #b4c3cb;
+  --dim: #9fb1bb;
+  --ink: #e9edef;
+  --outgoing: #005c4b;
+  --pale: #143d38;
+  --mint: #4ee2bd;
+  --green: #92efd2;
+  --accent: #24d39d;
+  --on-accent: #082a23;
+  --amber: #f8d88a;
+  --red: #ff969e;
+  --hover: #263740;
+  --well: #19262d;
+  --field-edge: #637b86;
+  --shadow: 0 1px 2px #0005;
+  accent-color: var(--accent);
+}
+:root[data-theme="dark"] * { scrollbar-color: #465c65 transparent }
+:root[data-theme="dark"] ::selection { color: #fff; background: #176a5f }
+:root[data-theme="dark"] :is(input,textarea)::placeholder { color: var(--dim) }
+:root[data-theme="dark"] :is(input,textarea) { caret-color: var(--mint) }
+:root[data-theme="dark"] .brand { color: var(--ink) }
+:root[data-theme="dark"] .avatar { background: var(--hover); box-shadow: 0 0 0 1px #ffffff12 }
+:root[data-theme="dark"] :is(.menu,.icon,.bare,.person,.event,.emojis button):hover,
+:root[data-theme="dark"] #help button:hover { color: var(--ink); background: var(--hover) }
+:root[data-theme="dark"] :is(.primary,.send,.votebtn),
+:root[data-theme="dark"] #latest {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: transparent;
+}
+:root[data-theme="dark"] :is(.primary,.send,.votebtn):hover:not(:disabled),
+:root[data-theme="dark"] #latest:hover { background: #50e5b7 }
+:root[data-theme="dark"] .send:disabled { background: #254c46; color: #9ec7bd }
+:root[data-theme="dark"] .secondary {
+  color: var(--mint);
+  background: var(--panel2);
+  border-color: var(--field-edge);
+}
+:root[data-theme="dark"] .secondary:hover:not(:disabled) {
+  color: var(--green);
+  background: var(--pale);
+  border-color: #388b78;
+}
+:root[data-theme="dark"] .search,
+:root[data-theme="dark"] #socialTop .search { background: var(--panel2) }
+:root[data-theme="dark"] .search:focus-within,
+:root[data-theme="dark"] #composeBox:focus-within { border-color: var(--accent) }
+
+/* Discovery, topics, saved rooms and player record */
+:root[data-theme="dark"] #discover { background: var(--bg) }
+:root[data-theme="dark"] #socialTop { background: var(--panel) }
+:root[data-theme="dark"] :is(.feedLink,.story) { color: #cfdbdf }
+:root[data-theme="dark"] :is(.socialTools .icon,.track button.icon,.resumeGame),
+:root[data-theme="dark"] .feedLink[aria-current] { color: var(--mint); background: var(--pale) }
+:root[data-theme="dark"] .feedLink:hover,
+:root[data-theme="dark"] #railMore .feedLink:hover { color: var(--ink); background: var(--panel2) }
+:root[data-theme="dark"] :is(.socialTools .icon,.track button.icon,.resumeGame):hover { background: #1b5149 }
+:root[data-theme="dark"] #railMore,
+:root[data-theme="dark"] :is(.railBottom,.socialActions) { border-color: var(--border) }
+:root[data-theme="dark"] #railMore h3,
+:root[data-theme="dark"] :is(.footNote,.metrics>span,.roomLine em,.roomLine>svg) { color: var(--dim) }
+:root[data-theme="dark"] .ring { background: linear-gradient(145deg,#78edb6,#00bb94 52%,#007767) }
+:root[data-theme="dark"] .ring .avatar { border-color: var(--bg); background: var(--panel2) }
+:root[data-theme="dark"] #stories>.icon {
+  color: var(--ink);
+  background: var(--hover);
+  box-shadow: 0 0 0 1px #ffffff21, 0 3px 12px #0009;
+}
+:root[data-theme="dark"] #stories>.icon:hover { background: #37515a }
+:root[data-theme="dark"] .switch { background: var(--well) }
+:root[data-theme="dark"] .switch .on { background: #25443f; color: var(--green); box-shadow: var(--shadow) }
+:root[data-theme="dark"] .filterStrip button {
+  background: var(--panel);
+  border-color: #344852;
+  color: #c5d2d8;
+}
+:root[data-theme="dark"] :is(.filterStrip,.switch) button:hover { background: var(--hover); color: var(--ink) }
+:root[data-theme="dark"] .filterStrip .on,
+:root[data-theme="dark"] .filterStrip .on:hover,
+:root[data-theme="dark"] .track .icon[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+:root[data-theme="dark"] :is(.post,.record,.tracks,.noPosts) {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px #27363e, 0 5px 16px #0002;
+}
+:root[data-theme="dark"] .metrics strong { color: var(--ink) }
+:root[data-theme="dark"] .landscape::after {
+  background: linear-gradient(45deg,#07161bec,#0c1c2373 43%,#0b141a09 81%),
+              linear-gradient(0deg,#06121a55,transparent 68%);
+}
+:root[data-theme="dark"] .landscape>.icon { background: #08151cb5; color: #fff; border-color: #ffffff65 }
+:root[data-theme="dark"] .landscape>.icon:hover { background: #0b2529 }
+:root[data-theme="dark"] .landscape>.icon[aria-pressed="true"] {
+  color: var(--mint);
+  background: #092821e8;
+  border-color: var(--mint);
+}
+:root[data-theme="dark"] .roomLine+.roomLine::before { background: var(--border) }
+:root[data-theme="dark"] .roomLine small { color: var(--sub) }
+:root[data-theme="dark"] .socialActions button { color: #bed0d5 }
+:root[data-theme="dark"] .socialActions button:last-child { color: var(--mint) }
+:root[data-theme="dark"] #content .roomLine { background: var(--panel2) }
+:root[data-theme="dark"] #content .roomLine:hover,
+:root[data-theme="dark"] :is(.roomLine,.track>button:first-child,.socialActions button):hover {
+  color: var(--mint);
+  background: var(--hover);
+}
+:root[data-theme="dark"] .socialActions .interested[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--green);
+}
+@media (max-width:740px) {
+  :root[data-theme="dark"] #feedNav { background: var(--panel); box-shadow: 0 -1px var(--border), 0 -3px 14px #0003 }
+  :root[data-theme="dark"] .feedLink[aria-current] { background: transparent; color: var(--mint) }
+}
+
+/* Room list, chat header and wallpaper */
+:root[data-theme="dark"] #shell { box-shadow: 0 0 28px #0005 }
+:root[data-theme="dark"] #events h3 { color: var(--sub) }
+:root[data-theme="dark"] #regions button { background: var(--panel2) }
+:root[data-theme="dark"] #regions button:hover { background: var(--hover); color: var(--ink) }
+:root[data-theme="dark"] #regions button.chosen,
+:root[data-theme="dark"] :is(.tabs .chosen,.event.active) { background: var(--pale); color: var(--green) }
+:root[data-theme="dark"] .event.active small { color: #bdd7d2 }
+:root[data-theme="dark"] #stage { background: var(--bg) }
+:root[data-theme="dark"] #stage::before {
+  filter: grayscale(1) sepia(.5) hue-rotate(125deg) brightness(1.25);
+  opacity: .12;
+}
+:root[data-theme="dark"] #top { background: var(--panel2); color: var(--ink) }
+:root[data-theme="dark"] #top .icon { color: #d4e0e6 }
+:root[data-theme="dark"] #top .icon:hover { background: #ffffff15; color: #fff }
+:root[data-theme="dark"] .nameplate small { color: var(--sub) }
+:root[data-theme="dark"] #pin { background: #18262d; color: #c8d6dc }
+:root[data-theme="dark"] #pin:hover { background: var(--hover) }
+:root[data-theme="dark"] .roundlabel { background: var(--well); color: #c7d6dd }
+:root[data-theme="dark"] .mobileRole { background: var(--pale); color: var(--mint) }
+
+/* Messages, quotes, reactions and composer */
+:root[data-theme="dark"] .body:hover { box-shadow: 0 0 0 1px #ffffff1f, 0 2px 6px #0005 }
+:root[data-theme="dark"] .color0 { color: #ffb476 }
+:root[data-theme="dark"] .color1 { color: #77ceff }
+:root[data-theme="dark"] .color2 { color: #d5adff }
+:root[data-theme="dark"] .color3 { color: #ff9cbb }
+:root[data-theme="dark"] time { color: #adbdc5 }
+:root[data-theme="dark"] .mine time { color: #c0dad6 }
+:root[data-theme="dark"] time svg { color: #75dcff }
+:root[data-theme="dark"] .quoted,
+:root[data-theme="dark"] #quote span { color: #ccdade; background: #00000035 }
+:root[data-theme="dark"] .quoted b,
+:root[data-theme="dark"] #quote b { color: var(--green) }
+:root[data-theme="dark"] .message .icon,
+:root[data-theme="dark"] .reactions button { background: var(--well); color: var(--sub); border-color: var(--border) }
+:root[data-theme="dark"] :is(.message .icon,.reactions button):hover { color: var(--mint); background: var(--hover) }
+:root[data-theme="dark"] :is(.reactions,.emojis) button.chosen { background: var(--pale); color: var(--green); border-color: #3b9c84 }
+:root[data-theme="dark"] .joinline { background: #2c2a21; color: #f3dc9e }
+:root[data-theme="dark"] .joinline svg { color: var(--amber) }
+:root[data-theme="dark"] #typing:not(:empty),
+:root[data-theme="dark"] .chip { background: var(--panel2); color: var(--mint) }
+:root[data-theme="dark"] .chip:hover { background: var(--pale); color: var(--green) }
+:root[data-theme="dark"] #composeBox { background: #25343d }
+:root[data-theme="dark"] .input .icon:hover { background: #ffffff14 }
+
+/* Role, history, friend invites, ballots, results and receipt controls */
+:root[data-theme="dark"] :is(.cast h3 span,.person em,.step>b,.tag) { color: var(--green); background: var(--pale) }
+:root[data-theme="dark"] .person small { color: var(--dim) }
+:root[data-theme="dark"] dialog { border-color: #394c55; box-shadow: 0 20px 90px #000a }
+:root[data-theme="dark"] dialog::backdrop { background: #02090dc7 }
+:root[data-theme="dark"] #content label { color: #d1dfe4 }
+:root[data-theme="dark"] #content input:not([type="checkbox"]),
+:root[data-theme="dark"] select { color: var(--ink); background: var(--panel2); border-color: var(--field-edge) }
+:root[data-theme="dark"] :is(option,optgroup) { color: var(--ink); background: var(--panel2) }
+:root[data-theme="dark"] #content input[type="checkbox"] { accent-color: var(--accent) !important }
+:root[data-theme="dark"] blockquote { color: var(--ink); background: var(--panel2) }
+:root[data-theme="dark"] details { border-color: var(--border) }
+:root[data-theme="dark"] summary:hover { color: var(--mint) }
+:root[data-theme="dark"] .lobbyCard { box-shadow: 0 8px 38px #0004 }
+:root[data-theme="dark"] .shareCode { color: var(--green); background: var(--panel2) }
+:root[data-theme="dark"] .seats span { border-color: var(--field-edge) }
+:root[data-theme="dark"] .seats .occupied { background: var(--pale); color: var(--green); border-color: #388574 }
+:root[data-theme="dark"] .outcome { border-color: var(--border); box-shadow: var(--shadow) }
+:root[data-theme="dark"] .choice { border-color: #3c4d57; background: var(--well) }
+:root[data-theme="dark"] button.choice:hover:not(:disabled) { background: var(--hover); color: var(--ink) }
+:root[data-theme="dark"] button.choice.chosen,
+:root[data-theme="dark"] button.choice.chosen:hover {
+  border-color: var(--mint);
+  color: var(--green);
+  background: var(--pale);
+}
+:root[data-theme="dark"] .choice.chosen small { color: #c5dcd7 }
+:root[data-theme="dark"] #toast { background: #23403d; border-color: #4b746d; color: #f2fffb }
