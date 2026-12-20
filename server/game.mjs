@@ -17,7 +17,7 @@ const getMember = (g,user)=>g.members.find(m=>m.user===user)
 const profiles = g=>sceneFor(g.room).cast.map(p=>p.id)
 const human = (g,actor)=>g.members.find(m=>m.actor===actor)
 const bots = g=>profiles(g).filter(p=>!human(g,p))
-const activeBallot = g=>g.phase==='vote'
+const activeBallot = g=>['vote','runoff'].includes(g.phase)
 const mark = (g,now)=>{g.rev++; g.updated=now}
 
 export function create(code,room,user,practice,now=Date.now()){
@@ -79,11 +79,11 @@ function deliver(g,all,now){
     mark(g,now)
   }
 }
-function openVote(g,now){
+function openVote(g,now,tied){
   deliver(g,true,now)
-  g.phase='vote'
-  g.deadline=now+30000
-  g.candidates=profiles(g)
+  g.phase=tied?'runoff':'vote'
+  g.deadline=now+(tied?20000:30000)
+  g.candidates=tied || profiles(g)
   g.votes={}
   const lines=g.messages.slice(sceneFor(g.room).opener.length).map(({from,text})=>({from,text}))
   for(const bot of bots(g)) g.votes[bot]=botChoice(bot,g.candidates,lines)
@@ -100,6 +100,7 @@ export function countBallot(candidates,votes){
 function closeVote(g,now){
   const {counts,leaders}=countBallot(g.candidates,g.votes)
   g.ballots.push({counts,abstained:profiles(g).length-Object.values(counts).reduce((a,b)=>a+b,0)})
+  if(leaders.length>1&&g.phase==='vote') return openVote(g,now,leaders)
   g.draw=leaders.length>1
   g.loser=pick(leaders)
   g.phase='result'

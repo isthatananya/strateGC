@@ -272,6 +272,91 @@ for (const lostRole of ['Outsider', 'Insider', 'Bot']) {
   })
 }
 
+function splitVote() {
+  const g = friends()
+  const at = g.deadline
+  tick(g, at)
+  const [a,b] = actors(g)
+  g.votes[bots(g)[0]] = a
+  play(g, 0, 'vote', {target:b}, at)
+  play(g, 1, 'vote', {target:a}, at)
+  play(g, 2, 'vote', {target:b}, at)
+  assert.equal(g.phase, 'runoff')
+  assert.equal(g.deadline, at + 20_000)
+  assert.deepEqual(new Set(g.candidates), new Set([a,b]))
+  assert.equal(g.ballots[0].counts[a], 2)
+  assert.equal(g.ballots[0].counts[b], 2)
+  assert.equal(read(g, 0, at).myVote, null)
+  assert.deepEqual(Object.keys(g.votes), bots(g))
+  return g
+}
+
+test('only tied leaders can be expelled in the runoff, but all four still vote', () => {
+  const g = splitVote()
+  const at = g.deadline - 1
+  const [a,b,c] = actors(g)
+  const botVote = g.votes[bots(g)[0]]
+  assert.ok(g.candidates.includes(botVote))
+  reject(() => play(g, 0, 'vote', {target:a}, at))
+  reject(() => play(g, 0, 'vote', {target:c}, at))
+  reject(() => play(g, 0, 'vote', {target:b, phase:'vote'}, at), 409)
+  play(g, 0, 'vote', {target:b}, at)
+  play(g, 1, 'vote', {target:a}, at)
+  play(g, 2, 'vote', {target:botVote}, at)
+  verifyResult(g, botVote)
+  assert.equal(g.draw, false)
+  assert.equal(g.ballots[1].counts[botVote], 3)
+  assert.equal(g.ballots[1].abstained, 0)
+})
+
+test('a second tie draws once from the remaining leaders and survives reload', () => {
+  const g = splitVote()
+  const at = g.deadline - 1
+  const [a,b] = actors(g)
+  const other = g.votes[bots(g)[0]] === a ? b : a
+  play(g, 0, 'vote', {target:b}, at)
+  play(g, 1, 'vote', {target:a}, at)
+  play(g, 2, 'vote', {target:other}, at)
+  assert.equal(g.draw, true)
+  assert.equal(g.ballots.length, 2)
+  assert.ok([a,b].includes(g.loser))
+  verifyResult(g, g.loser)
+  const loaded = restore(g)
+  tick(loaded, at + 3_600_000)
+  assert.deepEqual(loaded, restore(g))
+})
+
+test('timeouts count only submitted choices and never replace absent humans', () => {
+  const g = friends()
+  const expires = g.deadline + 30_000
+  tick(g, expires - 1)
+  assert.equal(g.phase, 'vote')
+  const soleChoice = g.votes[bots(g)[0]]
+  reject(() => play(g, 0, 'vote', {target:actors(g)[1]}, expires), 409)
+  assert.equal(g.ballots[0].abstained, 3)
+  verifyResult(g, soleChoice)
+  const slept = friends()
+  tick(slept, start + 300_000)
+  assert.equal(slept.ballots[0].abstained, 3)
+  verifyResult(slept, slept.loser)
+})
+
+test('even an empty ballot and empty runoff resolve on the original schedule', () => {
+  const g = friends()
+  tick(g, start + 120_000)
+  g.votes = {} // Simulate unavailable bot choices in this edge case.
+  tick(g, start + 154_000)
+  assert.equal(g.phase, 'runoff')
+  assert.equal(g.deadline, start + 170_000)
+  assert.deepEqual(g.candidates, cast(g))
+  g.votes = {}
+  tick(g, g.deadline)
+  assert.equal(g.draw, true)
+  assert.deepEqual(g.ballots.map(b => b.abstained), [4,4])
+  assert.ok(cast(g).includes(g.loser))
+  verifyResult(g, g.loser)
+})
+
 test('bots can target other bots and cannot vote for themselves or excluded candidates', () => {
   const lines = [{from:'a', text:'My phone says wrong chat'}, {from:'b', text:'What year?'}]
   assert.equal(botChoice('a', ['a'], lines), null)
@@ -322,6 +407,7 @@ test('solo is untimed, supports one-message voting and automatically closes afte
     assert.equal(g.turn, 6)
     assert.equal(g.phase, 'vote')
     play(g, 0, 'vote', {target:bots(g)[0]}, cutoff)
+    if (g.phase === 'runoff') tick(g, g.deadline)
     verifyResult(g, g.loser)
   }
 })
