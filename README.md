@@ -1,93 +1,128 @@
-# strateGC
+<div align="center">
+  <img src="public/art/logo.svg" width="72" alt="">
+  <h1>strateGC</h1>
+  <p><strong>Strategy + group chat</strong></p>
+  <p>One outsider. Four profiles. One kick. Three winners.</p>
+  <p>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#play-with-friends">Play with friends</a> ·
+    <a href="#how-to-win">How to win</a> ·
+    <a href="docs/History.md">Historical sources</a> ·
+    <a href="docs/PRD.md">PRD</a>
+  </p>
+</div>
 
-**Strategy + group chat.**
+It’s 1914. Italy is still in the Triple Alliance group chat, but it has declared neutrality. Someone asks which country you represent. What do you type?
 
-A historical group chat with one outsider, one kick and three winners. Play with two or three humans in separate browsers. A solo practice round is also available.
+**strateGC** is a historical social deduction game for two or three friends, with a solo practice mode. One human enters as themselves behind a borrowed profile. The others play historical figures with private goals. Scripted characters fill the remaining seats.
 
-[Game rules](#play-a-round) · [Run from a terminal](#run-from-a-terminal) · [Mobile preview](docs/mobile.png) · [Product requirements](docs/PRD.md) · [Historical sources](docs/History.md)
+[![The Discover feed with separate Allied and Nazi German chats for the Battle of Britain](docs/desktop.png)](docs/desktop.png)
 
-![Discover historical group chats and choose a side in strateGC](docs/desktop.png)
+## Quick start
 
-## Explore the feed
+You need [Node.js 24 or later](https://nodejs.org/). The game uses built-in Node modules and SQLite. You can run it without installing packages, creating an account or supplying an API key.
 
-**25 events · 52 group chats · 31 BCE to 1992.** Open a side to practice. Choose **Play together** to start a private match from one of the event's perspectives. Every side gets its own group, cast, messages, vote and outcome.
+### Windows
 
-- Browse **Discover** or open **Timeline** for chronological order. Search by name, date, place or side. Open a portrait to see the historical figure's scenes.
-- Follow topics to prioritize them in **For you**. Use **Following** to narrow the list. Bookmarks, recent chats and the last 200 results stay on your device.
-- Use **I’m in** to show interest in playing for 24 hours. Friends on the same server see the total. Tap again to withdraw. Use **Share** to copy an event link or send a private lobby invitation to play together.
-- Choose **History** to compare the dated scenes and their sources. The conversations are fictional. The [reading guide](docs/History.md) includes 74 distinct links and may reveal later events.
+[Download the ZIP](https://github.com/isthatananya/strateGC/archive/refs/heads/main.zip), extract it, and double-click a launcher. Keep its window open while playing.
 
-The **Indian history** filter includes 12 events from Khanwa through the 1971 war. **World War II** includes six, with separate Nazi German and Allied perspectives in Europe. Imphal and Kohima appear in both collections. The Hiroshima and Nagasaki entries pair civilian or relief responses with government discussions.
+| To play | Open | Address on the host |
+| --- | --- | --- |
+| On one computer | `Play on this PC.cmd` | [localhost:4380](http://127.0.0.1:4380) |
+| With friends on the same Wi-Fi | `Host on Wi-Fi.cmd` | [localhost:4381](http://127.0.0.1:4381) |
 
-[See the Salt March chat](docs/chat.png) · [See the mobile game](docs/chat-mobile.png)
-
-## Start on Windows
-
-Install Node.js 24 or later if needed. This build uses built-in Node modules, including SQLite. It needs no package installation, accounts, API keys or paid services.
-
-| What you want | Double-click this file |
-| --- | --- |
-| Practice on this computer, or play using separate browser profiles on this computer | **Play on this PC.cmd** |
-| Host a room for other devices on your private network | **Host on Wi-Fi.cmd** |
-
-If you downloaded the ZIP, extract it first. Keep the launcher window open while playing. It opens your browser and prints the address. If the browser does not open, use [PC play](http://127.0.0.1:4380) or [Wi-Fi host](http://127.0.0.1:4381) as appropriate. Close the window or press Ctrl+C there to stop the server.
-
-### Bring friends in
-
-1. For multiple devices, start **Host on Wi-Fi.cmd** on one computer. This serves the game on all of that computer’s network interfaces. Use a trusted private network. If Windows asks, allow access on your private network only.
-2. Choose **Play with friends**, pick a scene and select **Create private room**.
-3. Share the **Invite link** from the lobby. A friend can also visit the address printed after “Same Wi-Fi”, choose **Play with friends → Join room** and enter the six-character code. All players must use the same server. Opening the game independently on another host creates a separate game.
-4. Start with one or two friends. Each person needs a different browser profile or device. Two normal tabs in one profile share the same seat. On a single computer, two browsers or a regular window and a private window work.
-5. Keep the same address and browser profile if you reload. Mobile users can open their role by tapping the lock beside the timer. Tap any bubble to reply or react. The room title opens the cast and historical notes.
-
-A loopback address such as 127.0.0.1 only works on the host. On a machine with multiple network adapters, the auto-detected address may belong to another adapter. In that case, use the host’s Wi-Fi IPv4 address with port 4381 and join using the code. Some guest Wi-Fi networks isolate devices.
-
-## Play a round
-
-Every match has four profiles. The outsider is a real player speaking as themselves under a borrowed name. The other human players get historical figures and private objectives. Scripted bots fill the empty seats. Fictional composites can be cover profiles or bots. In the three-human Telegraph Desk, both real historical figures must be insiders. Players who know the cast can use that clue.
-
-Discussion lasts two minutes. After at least one human message, all humans can request an early vote. A vote request does not select a target. Every profile, including each bot, can vote and be kicked. Cast one secret ballot against another profile within 30 seconds. A missed vote counts as an abstention. A tie gets a 20-second runoff among the leaders. A second tie goes to a fair draw among those still tied.
-
-**Whoever is kicked loses. The other three win, even if one is the outsider.** The reveal shows the roles and totals. Individual votes stay private. The first person to choose **Play again** creates a rematch lobby. Wait for everyone who wants to return before starting.
-
-Practice opens directly in chat. It has no discussion timer. Call a vote any time after your first message, or use six messages to trigger one automatically.
-
-Tap any character’s portrait to see the full profile picture. See [portrait credits](Portraits.md) for collection links, attributions and illustrative images. The interface uses the bundled [Inter typeface](Inter-LICENSE.txt).
-
-### Short demo
-
-- In **Triple Alliance**, send “hie guys new here wassup”, then “india”, then “chill have a cup of tea ☕”. Watch who takes the joke and who keeps pressing for a commitment.
-- Tap the bookmark beside a message to see the historical context. Try a modern reference, like “I’ll send it from my iPhone”, and see who calls it out.
-- Select **Vote → Call vote**, pick a profile and lock your choice. If the vote ties, vote again. Open the reveal and save a PNG receipt. The preview lets you hide your own text.
-- For a multiplayer demonstration, switch to **The Nawab’s Council**. Challenge Mir Jafar’s answer, request a vote from each human browser, and compare results.
-
-## Run from a terminal
-
-Run these commands from the folder containing package.json.
+### Any platform
 
 ```sh
-node server/start.mjs
-node --test test/*.test.mjs
+git clone https://github.com/isthatananya/strateGC.git
+cd strateGC
+npm start
 ```
 
-The first command runs the local server at [127.0.0.1 on port 4173](http://127.0.0.1:4173). Run tests in a separate terminal. Equivalent npm scripts are `npm start`, `npm test` and `npm run check`. The app serves its own static files and API directly. There is no compilation or bundling step.
+Open [localhost:4173](http://127.0.0.1:4173). You can also run `node server/start.mjs` directly. Press Ctrl+C in the terminal to stop the server.
 
-Copy .env.example to .env and use `node --env-file=.env server/start.mjs` for custom settings. HOST defaults to 127.0.0.1 and PORT to 4173. Set HOST to 0.0.0.0 for a network host. ROOM_DB accepts a writable SQLite filename. The Windows launchers set their own ports and separate databases.
+### Try a solo round
 
-### Deployment and retention
+1. In **Discover**, search for **Triple Alliance** and open that chat. In practice, you’re always the outsider.
+2. Send “hie guys new here wassup”, then “india”, then “chill have a cup of tea ☕”. Watch who presses you for an answer. Tap a message to reply or react.
+3. Choose **Vote → Call vote**, select another profile and tap **Lock vote**. The reveal shows who played each role. You can save a PNG receipt and hide your own messages in the preview.
 
-Use one Node process and a persistent writable volume for the database. If hosting behind an HTTPS reverse proxy, preserve the original Host header including any nonstandard port, set X-Forwarded-Proto, and forward both the site and /api to that process. Deploy only the game directory. Keep the database out of the public folder. This release is intended for small private groups. It has no public matchmaking or content moderation service.
+## Play with friends
 
-The server stores room messages, assignments, session identifiers and votes in SQLite so refreshes and restarts can recover the match. Rooms become inaccessible after 24 hours of inactivity and are pruned periodically. Local history controls clear saved game links and drafts in the current browser. They do not delete a shared room for other players. Screenshots can include other players’ messages. The receipt is rendered in the browser.
+1. **Start one server** for the group. On Windows, use the Wi-Fi launcher for separate devices. For a game on one computer, use separate browsers or browser profiles. Two tabs in the same profile share one seat.
+2. **Choose a perspective.** Tap **Play together** on an event card, pick a group chat and select **Create private room**. Everyone in the match joins that chat. The other side has its own cast, conversation and vote.
+3. **Invite one or two friends.** In the lobby, use **Invite link** to send a prefilled code. Your friends tap **Join room** to confirm. Alternatively, share the address printed beside **Same Wi-Fi** and the six-character code. They can enter it under **Play with friends → Join room**.
+4. **Start game** once everyone is seated. Joining closes when the host starts. If you disconnect, reopen the same address in the same browser profile. The clock keeps running.
 
-### Implementation and checks
+**Share** on an event card copies its public history page. **I’m in** signals interest for 24 hours. To reserve a seat, join the private lobby before the host starts.
 
-- **server/game.mjs** owns role assignment, deadlines, action validation, voting, tie resolution and per-player views.
-- **server/scenes.mjs**, **server/content/** and **server/collections.mjs** hold the cast, fictional opening exchanges, historical references, dialogue patterns and suggestions. Bots use public evidence to weight votes. They can miss unexpected wording or repeat a prompt. There is no live language-model integration.
-- **server/start.mjs** serves the client, handles anonymous sessions and persists matches. Multiplayer clients refresh state about once a second. The server advances elapsed deadlines on access.
-- **public/** contains the responsive feed and chat, archival profile pictures, original illustrations, voting dialogs and receipt renderer.
-- **test/** covers the game, all 52 chats, cross-room isolation, HTTP session boundaries, event discovery, assets and server interest counts.
+## How to win
 
-The server saves an event ID, anonymous session identifier and time for each active interest signal. It returns only aggregate counts and your own choices. Counts refresh about every 20 seconds while the feed is visible. Signals expire after 24 hours and are pruned periodically. Clearing local history does not withdraw them.
+Stay in character, look for clues that someone belongs to another era, and keep suspicion off yourself. If you’re the outsider, speak as yourself under your borrowed name and try to blend in.
 
-All 26 automated tests passed on Node.js 24.21.0. Chromium checks included two- and three-human matches in independent browser contexts, a runoff, a bot loss, reconnecting after a locked vote, rematches, draft restoration, quoted replies, reactions and PNG downloads. Layouts were checked at 320 × 650, 390 × 844, 1366 × 768 and 1440 × 900. Physical phones, separate Wi-Fi devices, native sharing and public deployment were not tested.
+**The first profile kicked out is the only loser.** Everyone else wins. If the group kicks a bot, every human wins. An outsider who survives wins too.
+
+| Phase | Practice | Private match |
+| --- | --- | --- |
+| Deal | You and three scripted bots | One human outsider, one or two human insiders, bots in the remaining seats |
+| Discussion | Untimed, up to six messages | Two minutes |
+| Early vote | After your first message | After a human message, all humans must agree to vote early |
+| Secret ballot | 30 seconds | 30 seconds |
+| Tied vote | 20-second runoff | 20-second runoff |
+
+Everyone, including bots, can vote or be kicked. You can’t vote for yourself. Missed votes count as abstentions. The profile with the most votes is out. If the lead is tied, everyone votes again from the tied profiles. If the runoff ties, the game randomly selects one of those still tied. The reveal shows totals and roles while keeping individual votes private.
+
+## Explore the timeline
+
+**25 events · 52 chats · 31 BCE to 1992.** Open **Timeline** to browse in date order. Search by person, place, year or side. Follow topics to personalize **For you**, bookmark an event for later, or tap a portrait to find that person’s chats.
+
+| Collection | Perspectives to try |
+| --- | --- |
+| Indian history · 12 events | The Nawab’s council and the East India Company at Plassey, or the Salt March participants and British Parliament |
+| World War II · 6 events | Allied and Nazi German rooms in Europe, US and Japanese accounts of Pearl Harbor, and separate relief and government perspectives for Hiroshima and Nagasaki |
+| Across the world | Cleopatra and Antony or Octavian at Actium, the two sides at Waterloo, or the rival teams at the 1972 World Chess Championship |
+
+Imphal and Kohima appear in both the Indian history and World War II collections. **History** on each card explains the setting and links to sources. All chat messages are fictional. The [reading guide](docs/History.md) covers every room and includes later outcomes.
+
+[![The Salt March chat with a private role card and four group members](docs/chat.png)](docs/chat.png)
+
+<details>
+<summary>Mobile screenshots</summary>
+
+<p align="center">
+  <img src="docs/mobile.png" width="300" alt="Discover on mobile">
+  <img src="docs/chat-mobile.png" width="300" alt="Fighter Command group chat on mobile">
+</p>
+
+</details>
+
+## Hosting and privacy
+
+- **Local network.** Use a trusted private network. Friends need the host’s network address. On their devices, `127.0.0.1` points to their own device. If the automatic address is wrong, use the host’s Wi-Fi IPv4 address and port 4381 with the Windows Wi-Fi launcher. Some guest networks block connections between devices.
+- **Configuration.** Copy [.env.example](.env.example) to `.env` and start with `node --env-file=.env server/start.mjs`. The defaults are `HOST=127.0.0.1`, `PORT=4173` and `ROOM_DB=.data/rooms.sqlite`. Set `HOST=0.0.0.0` to listen on all network interfaces. The Windows launchers use separate ports and databases.
+- **On the server.** SQLite stores matches, messages, session IDs, roles and votes. Rooms expire after 24 hours of inactivity. Interest signals expire after 24 hours. Players see aggregate interest counts and their own selection.
+- **In the browser.** Bookmarks, follows, recent chats and up to 200 results stay local. Clearing local history leaves shared matches and interest signals intact. Check a receipt for friends’ messages before sharing it.
+- **Deployment.** The game is designed for small private groups. Run one Node process with a persistent, writable database outside `public/`. Behind an HTTPS reverse proxy, preserve the original `Host` header, set `X-Forwarded-Proto`, and route the site and `/api` to the same process.
+
+## Development
+
+Run these checks from the repository root.
+
+```sh
+npm run check
+npm test
+```
+
+The v2.2 suite includes **111 tests** covering the catalog, discovery, roles, bot replies, ballots, rematches, HTTP sessions, interest counts and isolation between opposite sides.
+
+| Code | Responsibility |
+| --- | --- |
+| [public/](public/) | Feed, chat, voting, local preferences and PNG receipts |
+| [server/game.mjs](server/game.mjs) | Private role assignments, timers, ballots and player-specific views |
+| [server/content/](server/content/), [scenes.mjs](server/scenes.mjs) and [collections.mjs](server/collections.mjs) | Historical casts, source notes, fictional dialogue and scripted replies |
+| [server/start.mjs](server/start.mjs) | HTTP routes, anonymous sessions and SQLite persistence |
+| [test/](test/) | Automated checks using the Node.js test runner |
+
+Bots use authored lines and public chat evidence. They can miss unexpected wording or repeat themselves. Chat messages stay on the game server and participating clients. No language-model service is connected.
+
+[Product requirements](docs/PRD.md) · [Historical reading guide](docs/History.md) · [Portrait credits](Portraits.md) · [Inter font license](Inter-LICENSE.txt)
