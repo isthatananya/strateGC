@@ -47,3 +47,4 @@ The following public-domain works are cropped from Wikimedia Commons. New profil
 - [Jawaharlal Nehru](https://commons.wikimedia.org/wiki/File:Jawaharlal_Nehru.jpg)
 - [Babur](https://commons.wikimedia.org/wiki/File:Babur.jpg)
 - [Napoleon Portrait](https://commons.wikimedia.org/wiki/File:Napoleon_Portrait.jpg)
+- [Neville Chamberlain by Bassano Ltd](https://commons.wikimedia.org/wiki/File:Neville-Chamberlain.jpg) · CC0.
