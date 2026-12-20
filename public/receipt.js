@@ -1,3 +1,4 @@
+import {artUrl} from './ui.js'
 // Render and export the same bitmap, entirely on this device.
 const teal = '#075e54', ink = '#111b21', muted = '#52636b', paper = '#efeae2'
 const colors = ['#a0441e', '#1764a5', '#80439c', '#aa335e']
@@ -19,7 +20,7 @@ function loadArt(id, extension) {
     const image = new Image()
     image.onload = () => resolve(image)
     image.onerror = () => resolve(null)
-    image.src = '/art/' + encodeURIComponent(id) + extension + (extension === '.svg' ? '?v=21' : '')
+    image.src = artUrl(id,extension)
   })
 }
 

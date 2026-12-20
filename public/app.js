@@ -1,4 +1,4 @@
-import {icon,art,esc,btn,ib,ruleCopy} from './ui.js'
+import {icon,art,registerArt,artUrl,esc,btn,ib,ruleCopy} from './ui.js'
 import {receipt} from './receipt.js'
 
 const $=s=>document.getElementById(s)
@@ -510,7 +510,8 @@ async function click(b){
     case 'info':return roomInfo()
     case 'person':{
       const c=person(id)
-      return sheet('person',c.name,`<div class="profile">${art(id)}<strong>${esc(c.job)}</strong><small>${c.historical?'Historical figure':'Fictional composite'}${id==='mohan'||!c.historical?' · Illustrative portrait':''}</small></div><p>${esc(room.context)}</p>`+btn('notes',icon('book')+'Historical notes','menu')+btn('close','Back to chat','secondary full'))
+      const label=artUrl(id).startsWith('data:')?' · Monogram':id==='mohan'||!c.historical?' · Illustrative portrait':''
+      return sheet('person',c.name,`<div class="profile">${art(id)}<strong>${esc(c.job)}</strong><small>${c.historical?'Historical figure':'Fictional composite'}${label}</small></div><p>${esc(room.context)}</p>`+btn('notes',icon('book')+'Historical notes','menu')+btn('close','Back to chat','secondary full'))
     }
     case 'menu':
       return sheet('menu','Chat options',
@@ -564,6 +565,7 @@ async function main(){
   try{
     const data=await request('/api/catalog')
     rooms=data.rooms;lanOrigin=data.lanOrigin
+    registerArt(rooms)
     await loadPage()
   }catch(e){sheet('error','Unable to connect','<p>Please check the game server and try again.</p>'+btn('reload','Retry','primary full'))}
 }

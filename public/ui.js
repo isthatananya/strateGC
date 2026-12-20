@@ -33,7 +33,28 @@ const paths={
 export const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(name==='dots'?3.6:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const scenes=new Set(['triple-alliance','telegraph-desk','nawabs-council','terms'])
-export const art=id=>'<img class="avatar" src="/art/'+id+(scenes.has(id)?'.svg':'.webp')+'" alt="">'
+const pictures=new Map()
+const palette=['#15695f','#924122','#344c81','#7d415c','#896126','#3f6750','#5f4b85','#365d74']
+function seal(label,shade,group=false){
+  const initials=label.split(/\s+/).filter(w=>/^\p{L}/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+  const color=palette[shade%palette.length]
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+    <rect width="128" height="128" fill="${color}"/><circle cx="64" cy="64" r="56" fill="none" stroke="#ffefd0" stroke-width="2" opacity=".5"/>
+    <g fill="#ffefd0"><path d="M64 15l5 7-5 7-5-7zm0 84 5 7-5 7-5-7z"/>
+    <text x="64" y="81" text-anchor="middle" font-family="${group?'Georgia,serif':'Arial,sans-serif'}" font-weight="bold" font-size="48">${esc(initials)}</text></g></svg>`
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}
+export function registerArt(rooms){
+  rooms.forEach((r,i)=>{
+    const legacy=scenes.has(r.id)
+    pictures.set(r.id,legacy?'/art/'+r.id+'.svg':seal(r.title,i,true))
+    r.cast.forEach((c,j)=>{
+      pictures.set(c.id,legacy?'/art/'+c.id+'.webp':seal(c.name,i+j*3))
+    })
+  })
+}
+export const artUrl=(id,ext='.webp')=>pictures.get(id)||'/art/'+encodeURIComponent(id)+ext
+export const art=id=>'<img class="avatar" src="'+esc(artUrl(id))+'" alt="">'
 export const btn=(action,text,style='secondary',attrs='')=>'<button type="button" class="'+style+'" data-do="'+action+'" '+attrs+'>'+text+'</button>'
 export const ib=(a,i,label,attrs='')=>btn(a,icon(i),'icon','title="'+esc(label)+'" aria-label="'+esc(label)+'" '+attrs)
 export const ruleCopy=`
