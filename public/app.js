@@ -1,4 +1,5 @@
 import {icon,art,esc,btn,ib,ruleCopy} from './ui.js'
+import {receipt} from './receipt.js'
 
 const $=s=>document.getElementById(s)
 const stage=$('stage'),dialog=$('modal'),input=$('text'),log=$('log')
@@ -386,7 +387,7 @@ function resultSheet(){
       <b class="${c.id===result.loser?'lost':'won'}">${c.id===result.loser?'Kicked':'Winner'}</b></div>`).join('')}
     </div>
     ${ballots.map((b,i)=>`<details><summary>${i?'Runoff':'First vote'} · ${b.abstained} abstained</summary><p>${Object.entries(b.counts).map(([id,n])=>esc(person(id).short)+' '+n).join(' · ')}</p></details>`).join('')}
-    <div class="row controls">${btn('again',icon('again',17)+'Play again','primary')}</div>
+    <div class="row controls">${btn('again',icon('again',17)+'Play again','primary')}${btn('receipt',icon('download',17)+'Receipt')}</div>
     ${btn('notes',icon('book',18)+'What was real?','bare full')}`)
 }
 function friends(tab='create',code=''){
@@ -514,9 +515,12 @@ async function click(b){
     case 'menu':
       return sheet('menu','Chat options',
       btn('info',icon('info')+'Room information','menu')+btn('role',icon('lock')+'Your secret role','menu')+
-      btn('rules',icon('help')+'How to play','menu')+
+      btn('rules',icon('help')+'How to play','menu')+btn('receipt',icon('download')+'Save receipt','menu')+
       (state.practice?btn('restart',icon('again')+'Restart practice','menu'):btn('practice',icon('back')+'Return to practice','menu'))+
       btn('friends',icon('users')+'Play with friends','menu'))
+    case 'receipt':
+      sheet('receipt','Save receipt','')
+      return receipt($('content'),room,state)
     case 'restart':return sheet('restart','Restart practice?','<p>This replaces the current practice round in this room.</p>'+btn('again','Restart practice','primary full')+btn('close','Cancel','bare full'))
     case 'again':
       if(state.practice)return practice(room,true,false,true)
