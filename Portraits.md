@@ -37,3 +37,13 @@ The six profile photos are square crops with light warm toning and contrast adju
 - **George Washington** · [George Washington](https://www.metmuseum.org/art/collection/search/12664), Gilbert Stuart, circa 1803. The Metropolitan Museum of Art, public domain through the museum’s Open Access program. Cropped, lightly sharpened and resized to 384 × 384 WebP.
 - **Charles Cornwallis** · [First Marquis of Cornwallis](https://commons.wikimedia.org/wiki/File:First_Marquis_of_Cornwallis.jpg), John Singleton Copley, circa 1795. Public domain via Wikimedia Commons. Cropped, lightly sharpened and resized to 384 × 384 WebP.
 - **Comte de Rochambeau** · [Rochambeau, Commander of the French Allies](https://www.loc.gov/pictures/item/98517819/), a 1903 reproduction after Charles Willson Peale. Library of Congress, digital ID [cph.3c21988](https://hdl.loc.gov/loc.pnp/cph.3c21988). [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rochambeau,_Commander_of_the_French_Allies,_head-and-shoulders_portrait,_facing_front_LCCN98517819.jpg) marks the image as public domain. Cropped, lightly sharpened and resized to 384 × 384 WebP.
+
+## Additional historical portraits
+
+The following public-domain works are cropped from Wikimedia Commons. New profiles without a verified likeness use a coloured monogram.
+
+- [Gandhi, studio picture, 1931](https://commons.wikimedia.org/wiki/File:Gandhi%2C_studio_picture%2C_1931.jpg)
+- [Shivaji portrait](https://commons.wikimedia.org/wiki/File:Shivaji_portrait.jpg)
+- [Jawaharlal Nehru](https://commons.wikimedia.org/wiki/File:Jawaharlal_Nehru.jpg)
+- [Babur](https://commons.wikimedia.org/wiki/File:Babur.jpg)
+- [Napoleon Portrait](https://commons.wikimedia.org/wiki/File:Napoleon_Portrait.jpg)

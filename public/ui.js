@@ -34,6 +34,11 @@ export const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" heig
 export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const scenes=new Set(['triple-alliance','telegraph-desk','nawabs-council','terms'])
 const pictures=new Map()
+const portraits=new Map(Object.entries({
+  'Mohandas Gandhi':'por-gandhi', 'Shivaji':'por-shivaji','Jawaharlal Nehru':'por-nehru',
+  'Babur':'por-babur','Napoleon Bonaparte':'por-napoleon','George Washington':'washington',
+  'Charles Cornwallis':'cornwallis','Comte de Rochambeau':'rochambeau'
+}))
 const palette=['#15695f','#924122','#344c81','#7d415c','#896126','#3f6750','#5f4b85','#365d74']
 function seal(label,shade,group=false){
   const initials=label.split(/\s+/).filter(w=>/^\p{L}/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()
@@ -49,7 +54,8 @@ export function registerArt(rooms){
     const legacy=scenes.has(r.id)
     pictures.set(r.id,legacy?'/art/'+r.id+'.svg':seal(r.title,i,true))
     r.cast.forEach((c,j)=>{
-      pictures.set(c.id,legacy?'/art/'+c.id+'.webp':seal(c.name,i+j*3))
+      const image=legacy?c.id:portraits.get(c.name)
+      pictures.set(c.id,image?'/art/'+image+'.webp':seal(c.name,i+j*3))
     })
   })
 }
