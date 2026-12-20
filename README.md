@@ -3,7 +3,7 @@
   <h1>strateGC</h1>
   <p><strong>Strategy + group chat</strong></p>
   <p>One outsider. Four profiles. One kick. Three winners.</p>
-  <p><strong><a href="https://strategc-production.up.railway.app/events">Play strateGC online</a></strong></p>
+  <p><strong><a href="https://strategc.vercel.app/events">Play strateGC online</a></strong></p>
   <p>
     <a href="#quick-start">Quick start</a> ·
     <a href="#play-with-friends">Play with friends</a> ·
@@ -24,7 +24,7 @@ It’s 1914. Italy is still in the Triple Alliance group chat, but it has declar
 
 ## Quick start
 
-Open [strateGC online](https://strategc-production.up.railway.app/events) in your browser. Choose a historical group chat for solo practice or use **Play together** to invite friends. You can play from different networks. The first visit after a quiet period may take a few seconds while the server wakes up.
+Open [strateGC online](https://strategc.vercel.app/events) in your browser. Choose a historical group chat for solo practice or use **Play together** to invite friends. You can play from different networks. The first visit after a quiet period may take a few seconds while the server wakes up.
 
 ### Run your own server
 
@@ -57,7 +57,7 @@ Open [localhost:4173](http://127.0.0.1:4173). You can also run `node server/star
 
 ## Play with friends
 
-1. **Open [the live game](https://strategc-production.up.railway.app/events)** or start one local server for the group. On Windows, use the Wi-Fi launcher for separate devices on your network. For a game on one computer, use separate browsers or browser profiles. Two tabs in the same profile share one seat.
+1. **Open [the live game](https://strategc.vercel.app/events)** or start one local server for the group. On Windows, use the Wi-Fi launcher for separate devices on your network. For a game on one computer, use separate browsers or browser profiles. Two tabs in the same profile share one seat.
 2. **Choose a perspective.** Tap **Play together** on an event card, pick a group chat and select **Create private room**. Everyone in the match joins that chat. The other side has its own cast, conversation and vote.
 3. **Invite one or two friends.** In the lobby, use **Invite link** to send a prefilled code. Your friends tap **Join room** to confirm. Alternatively, share the address printed beside **Same Wi-Fi** and the six-character code. They can enter it under **Play with friends → Join room**.
 4. **Start game** once everyone is seated. Joining closes when the host starts. If you disconnect, reopen the same address in the same browser profile. The clock keeps running.
@@ -127,11 +127,14 @@ Imphal and Kohima appear in both the Indian history and World War II collections
 
 ## Hosting and privacy
 
+The [Vercel site](https://strategc.vercel.app/events) and [original Railway site](https://strategc-production.up.railway.app/events) share the same rooms. Players on different sites can join with the same code. **Reopen the site you joined on** to reclaim your seat. Browser sessions, XP, collections and preferences stay separate on each site.
+
 - **Local network.** Use a trusted private network. Friends need the host’s network address. On their devices, `127.0.0.1` points to their own device. If the automatic address is wrong, use the host’s Wi-Fi IPv4 address and port 4381 with the Windows Wi-Fi launcher. Some guest networks block connections between devices.
 - **Configuration.** Copy [.env.example](.env.example) to `.env` and start with `node --env-file=.env server/start.mjs`. The defaults are `HOST=127.0.0.1`, `PORT=4173` and `ROOM_DB=.data/rooms.sqlite`. Set `HOST=0.0.0.0` to listen on all network interfaces. The Windows launchers use separate ports and databases.
 - **On the server.** SQLite stores matches, messages, session IDs, roles and votes. Rooms expire after 24 hours of inactivity. Interest signals expire after 24 hours. Players see aggregate interest counts and their own selection.
 - **In the browser.** Bookmarks, follows, recent chats, up to 200 results, progress and the IDs of rewarded rounds stay local. Clearing local history resets progress and cards. Shared matches and interest signals remain intact. Check a receipt for friends’ messages before sharing it.
 - **Deployment.** The game is designed for small private groups. Run one Node process with a persistent, writable database outside `public/`. Behind an HTTPS reverse proxy, preserve the original `Host` header, set `X-Forwarded-Proto`, and route the site and `/api` to the same process.
+- **Vercel.** The [routing configuration](vercel.json) serves `public/` and routes API requests through a [Vercel Function](api/gateway.js). The function forwards only the game session cookie to the Railway service and disables caching of private responses. For your own deployment, set the `service` constant to your own game server’s HTTPS origin before publishing. To update a linked Vercel project, run `vercel deploy --prod` from the repository root. Publish server changes separately on Railway.
 - **Railway.** Build the root [Dockerfile](Dockerfile) with one replica. Mount a persistent volume at `/data`, set `ROOM_DB=/data/rooms.sqlite` and `PORT=8080`, and route the HTTPS domain to port 8080. Use `/` as the health check. The live service uses idle sleep. To publish an update from a linked checkout, verify the target with `railway status`, run `npm run check` and `npm test`, then run `railway up --service strategc --environment production`.
 
 ## Development
