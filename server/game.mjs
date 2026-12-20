@@ -17,6 +17,7 @@ const getMember = (g,user)=>g.members.find(m=>m.user===user)
 const profiles = g=>sceneFor(g.room).cast.map(p=>p.id)
 const human = (g,actor)=>g.members.find(m=>m.actor===actor)
 const bots = g=>profiles(g).filter(p=>!human(g,p))
+const activeBallot = g=>g.phase==='vote'
 const mark = (g,now)=>{g.rev++; g.updated=now}
 
 export function create(code,room,user,practice,now=Date.now()){
@@ -53,6 +54,22 @@ function deal(g,now){
   })
 }
 
+// A bot has the same evidence that a reader has. No access to controllers,
+// role cards, presence, votes, private messages, or player identifiers.
+export function botChoice(voter,candidates,lines){
+  const scores=candidates.filter(id=>id!==voter).map(id=>{
+    const speech=lines.filter(m=>m.from===id)
+    let weight=10
+    if(!speech.length) weight+=6
+    if(speech.some(m=>/\b(?:wifi|tiktok|instagram|phone|laptop|whatsapp|discord|google|twitter|outsider|meme|selfie|app|internet|chatgpt|smartphone|youtube|netflix|iphone|202\d)\b/i.test(m.text))) weight+=28
+    if(new Set(speech.map(m=>m.text.toLowerCase())).size<speech.length) weight+=9
+    if(speech.some(m=>/\b(?:new here|who added me|invite link|what year|wrong chat)\b/i.test(m.text))) weight+=15
+    return {id,weight}
+  })
+  if(!scores.length) return null
+  let dart=randomInt(scores.reduce((a,b)=>a+b.weight,0))
+  return scores.find(s=>(dart-=s.weight)<0).id
+}
 function deliver(g,all,now){
   while(g.queue.length && (all || g.queue[0].at<=now)){
     const {react,target,...line}=g.queue.shift()
@@ -62,14 +79,48 @@ function deliver(g,all,now){
     mark(g,now)
   }
 }
+function openVote(g,now){
+  deliver(g,true,now)
+  g.phase='vote'
+  g.deadline=now+30000
+  g.candidates=profiles(g)
+  g.votes={}
+  const lines=g.messages.slice(sceneFor(g.room).opener.length).map(({from,text})=>({from,text}))
+  for(const bot of bots(g)) g.votes[bot]=botChoice(bot,g.candidates,lines)
+  mark(g,now)
+}
+export function countBallot(candidates,votes){
+  const counts=Object.fromEntries(candidates.map(id=>[id,0]))
+  for(const [voter,choice] of Object.entries(votes)){
+    if(voter!==choice && candidates.includes(choice)) counts[choice]++
+  }
+  const top=Math.max(...Object.values(counts))
+  return {counts,leaders:candidates.filter(id=>counts[id]===top)}
+}
+function closeVote(g,now){
+  const {counts,leaders}=countBallot(g.candidates,g.votes)
+  g.ballots.push({counts,abstained:profiles(g).length-Object.values(counts).reduce((a,b)=>a+b,0)})
+  g.draw=leaders.length>1
+  g.loser=pick(leaders)
+  g.phase='result'
+  g.deadline=null
+  mark(g,now)
+}
+
+// Advance against server deadlines, even across process restarts or suspended tabs.
 export function tick(g,now=Date.now()){
   if(g.phase==='chat') deliver(g,false,now)
-
+  while(g.deadline && now>=g.deadline){
+    if(g.phase==='chat') openVote(g,g.deadline)
+    else if(activeBallot(g)) closeVote(g,g.deadline)
+    else break
+  }
 }
 const allowedReactions=['☕','👀','😂','🤝']
 function speak(g,m,body,now){
   const room=sceneFor(g.room)
   check(g.phase==='chat','Discussion has ended.',409)
+  check(!g.practice||g.turn<6,'The ballot is opening.',409)
   check(!g.practice || !g.queue.length,'Wait for the next reply.',409)
   const text=typeof body.text==='string'?body.text.trim():''
   check(text&&[...text].length<=500,'Send between 1 and 500 characters.')
@@ -90,6 +141,7 @@ function speak(g,m,body,now){
     g.queue.push({id:uniqueId(),from:b.from,text:b.text,at,reactions:{},
       note:g.practice?b.note:undefined,replyTo:quote?b.replyTo||null:null,react:b.react,target:latest.id})
   }
+  if(g.practice&&g.turn>=6) g.deadline=at+850
 }
 
 // Each request is serialized on the single server. Retried commands are idempotent.
@@ -123,6 +175,18 @@ export function act(g,user,body,now=Date.now()){
       else msg.reactions[m.actor]=body.emoji
       break
     }
+    case 'call':
+      check(g.phase==='chat'&&g.turn>0,'Send a message before calling a vote.')
+      if(!g.requests.includes(m.actor)) g.requests.push(m.actor)
+      if(g.requests.length===g.members.length) openVote(g,now)
+      break
+    case 'vote':
+      check(activeBallot(g),'The ballot is closed.',409)
+      check(!g.votes[m.actor],'Your vote is already locked.',409)
+      check(g.candidates.includes(body.target)&&body.target!==m.actor,'Choose another eligible profile.')
+      g.votes[m.actor]=body.target
+      if(g.members.every(x=>g.votes[x.actor])) closeVote(g,now)
+      break
     default: throw new GameError('Unknown action.')
   }
   g.seen.push({id:body.nonce,user,fingerprint})
@@ -147,5 +211,11 @@ export function view(g,user,now=Date.now()){
     typing:g.practice ? g.queue[0]?.from || null : null, due:g.practice ? g.queue[0]?.at||null : null,
     chips:g.turn?suggestions({room:source,messages:g.messages,turn:g.turn}):source.chips
   })
+  if(activeBallot(g)) Object.assign(state,{candidates:g.candidates,myVote:g.votes[m.actor]||null})
+  if(phase==='result'){
+    state.result={loser:g.loser,draw:g.draw,
+      roles:Object.fromEntries(profiles(g).map(id=>[id,human(g,id)?.outsider?'Outsider':human(g,id)?'Insider':'Bot']))}
+    state.later=source.notes.filter(n=>n.later)
+  }
   return state
 }

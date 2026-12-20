@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  GameError, act, catalog, create, join, sceneFor, tick, view
+  GameError, act, botChoice, catalog, countBallot, create, join, sceneFor, tick, view
 } from '../server/game.mjs'
 
 // Use server time explicitly. No sleeps, networks or assumptions about a random deal.
@@ -32,6 +32,24 @@ const cast = g => sceneFor(g.room).cast.map(p => p.id)
 const bots = g => cast(g).filter(id => !actors(g).includes(id))
 const read = (g, i, at = start) => JSON.parse(JSON.stringify(view(g, users[i], at)))
 const restore = g => JSON.parse(JSON.stringify(g))
+
+function verifyResult(g, loser) {
+  assert.equal(g.phase, 'result')
+  assert.equal(g.deadline, null)
+  const expectedRoles = Object.fromEntries(cast(g).map(id => {
+    const m = g.members.find(x => x.actor === id)
+    return [id, !m ? 'Bot' : m.outsider ? 'Outsider' : 'Insider']
+  }))
+  for (let i = 0; i < g.members.length; i++) {
+    const s = read(g, i, g.updated)
+    assert.equal(s.result.loser, loser)
+    assert.deepEqual(s.result.roles, expectedRoles)
+    assert.equal(Object.keys(s.result.roles).filter(id => id !== loser).length, 3)
+    assert.deepEqual(s.later, sceneFor(g.room).notes.filter(n => n.later))
+    assert.ok(!('votes' in s) && !('members' in s) && !('myVote' in s))
+    assert.ok(!JSON.stringify(s).includes('session-'))
+  }
+}
 
 test('only the host can start with two or three human seats and no late joins', () => {
   reject(() => fresh('missing-room'))
@@ -137,6 +155,9 @@ test('two groups in the same scene share neither private state nor messages', ()
   const quote = first.messages[0].id
   const body = play(first, 0, 'send', {text:'Keep this between us', replyTo:quote})
   play(first, 1, 'react', {target:quote, emoji:'👀'})
+  play(first, 0, 'call')
+  play(first, 1, 'call')
+  play(first, 0, 'vote', {target:bots(first)[0]})
   reject(() => act(second, users[0], body, start), 409)
   reject(() => play(second, 0, 'send', {text:'quote', replyTo:quote}))
   reject(() => read(second, 1), 403)
@@ -160,4 +181,147 @@ test('text boundaries, links and reaction toggles do not create extra turns', ()
   assert.equal(g.turn, 0)
   play(g, 0, 'send', {text:'😀'.repeat(500)})
   assert.equal(g.turn, 1)
+})
+
+test('an early ballot needs a human message and a distinct request from every human', () => {
+  const g = friends()
+  reject(() => play(g, 0, 'call'))
+  reject(() => play(g, 0, 'vote', {target:bots(g)[0]}), 409)
+  play(g, 0, 'send', {text:'Who added me?'})
+  play(g, 0, 'call')
+  play(g, 0, 'call')
+  play(g, 1, 'call')
+  assert.equal(read(g, 2).requestCount, 2)
+  assert.equal(read(g, 2).requested, false)
+  assert.equal(g.phase, 'chat')
+  play(g, 2, 'call', {}, start + 100)
+  assert.equal(g.phase, 'vote')
+  assert.equal(g.deadline, start + 30_100)
+  assert.deepEqual(g.candidates, cast(g))
+  assert.deepEqual(Object.keys(g.votes), bots(g))
+  assert.equal(g.queue.length, 0)
+  const frozen = restore(g.messages)
+  reject(() => play(g, 0, 'send', {text:'Late'}, start + 101), 409)
+  reject(() => play(g, 0, 'react', {target:g.messages[0].id, emoji:'👀'}, start + 101))
+  tick(g, start + 10_000)
+  assert.deepEqual(restore(g.messages), frozen)
+})
+
+test('secret votes survive reconnection, exclude self and cannot be revised', () => {
+  let g = friends()
+  const deadline = g.deadline
+  const [a, b, c] = actors(g)
+  tick(g, deadline - 1)
+  assert.equal(g.phase, 'chat')
+  reject(() => play(g, 0, 'send', {text:'Just too late'}, deadline), 409)
+  assert.equal(g.phase, 'vote')
+  assert.equal(g.turn, 0)
+  for (const target of [a, 'missing', null]) reject(() => play(g, 0, 'vote', {target}, deadline))
+  const vote = play(g, 0, 'vote', {target:b}, deadline)
+  const before = read(g, 0, deadline)
+  g = restore(g)
+  join(g, users[0], deadline + 1)
+  act(g, users[0], vote, deadline + 1)
+  assert.deepEqual(read(g, 0, deadline), before)
+  assert.equal(before.myVote, b)
+  const guest = read(g, 1, deadline)
+  assert.equal(guest.myVote, null)
+  assert.deepEqual(guest.ballots, [])
+  assert.ok(!guest.votes && !guest.members && !guest.result)
+  reject(() => play(g, 0, 'vote', {target:c}, deadline + 2), 409)
+  reject(() => act(g, users[0], {...vote, target:c}, deadline + 2), 409)
+  assert.equal(g.votes[a], b)
+  assert.equal(g.members.length, 3)
+})
+
+test('a plurality is sufficient and invalid or self choices never count', () => {
+  const all = ['a', 'b', 'c', 'd']
+  assert.deepEqual(countBallot(all, {a:'b', b:'a', c:'a', d:'c'}), {
+    counts:{a:2, b:1, c:1, d:0}, leaders:['a']
+  })
+  assert.deepEqual(countBallot(['a','d'], {a:'a', b:'c', c:'d'}), {
+    counts:{a:0, d:1}, leaders:['d']
+  })
+  assert.deepEqual(countBallot(all, {}).leaders, all)
+  assert.deepEqual(countBallot(all, {a:'b', b:'c', c:'d', d:'a'}).leaders, all)
+})
+
+for (const lostRole of ['Outsider', 'Insider', 'Bot']) {
+  test(lostRole + ' can be the sole loser, regardless of the outsider’s survival', () => {
+    const g = friends()
+    tick(g, g.deadline)
+    const [bot] = bots(g)
+    const loser = lostRole === 'Bot' ? bot : g.members.find(m => !!m.outsider === (lostRole === 'Outsider')).actor
+    // Hold the computer ballot fixed here to test each outcome independently of chance.
+    g.votes[bot] = loser === bot ? actors(g)[0] : loser
+    const at = g.deadline - 1
+    let finalVote
+    for (const [i,id] of actors(g).entries()) {
+      finalVote = play(g, i, 'vote', {target:id === loser ? bot : loser}, at)
+    }
+    verifyResult(g, loser)
+    assert.equal(g.ballots.length, 1)
+    assert.equal(g.ballots[0].counts[loser], 3)
+    assert.equal(g.draw, false)
+    const snapshot = restore(g)
+    act(g, users[2], finalVote, at + 1)
+    reject(() => play(g, 0, 'vote', {target:bot}, at + 1), 409)
+    reject(() => play(g, 0, 'send', {text:'One more'}, at + 1), 409)
+    tick(g, at + 90_000)
+    assert.deepEqual(restore(g), snapshot)
+  })
+}
+
+test('bots can target other bots and cannot vote for themselves or excluded candidates', () => {
+  const lines = [{from:'a', text:'My phone says wrong chat'}, {from:'b', text:'What year?'}]
+  assert.equal(botChoice('a', ['a'], lines), null)
+  assert.equal(botChoice('a', ['a','b'], lines), 'b')
+  const practice = fresh(room, true)
+  const [a,b] = bots(practice)
+  assert.equal(botChoice(a, [a,b], []), b)
+  for (const n of [1,2,3]) {
+    const g = n === 1 ? fresh(room, true) : friends(n)
+    play(g, 0, 'send', {text:'My phone says wrong chat'})
+    for (let i = 0; i < n; i++) play(g, i, 'call')
+    assert.deepEqual(Object.keys(g.votes).sort(), bots(g).sort())
+    for (const [voter, choice] of Object.entries(g.votes)) {
+      assert.ok(g.candidates.includes(choice))
+      assert.notEqual(voter, choice)
+    }
+  }
+})
+
+test('solo is untimed, supports one-message voting and automatically closes after six sends', () => {
+  for (const scene of catalog) {
+    const g = fresh(scene.id, true)
+    assert.equal(read(g, 0).me.role, 'Outsider')
+    assert.equal(g.deadline, null)
+    const at = start + 600_000
+    tick(g, at)
+    reject(() => join(g, users[1], at), 409)
+    reject(() => play(g, 0, 'call', {}, at))
+    for (let i = 0; i < 6; i++) {
+      const now = at + i * 5_000
+      const body = play(g, 0, 'send', {text:scene.chips[i % 2]}, now)
+      act(g, users[0], body, now)
+      assert.equal(g.turn, i + 1)
+      if (i === 0) {
+        const early = restore(g)
+        play(early, 0, 'call', {}, now)
+        assert.equal(early.phase, 'vote')
+        assert.equal(early.queue.length, 0)
+      }
+      if (i < 5) assert.equal(g.deadline, null)
+    }
+    const cutoff = g.deadline
+    assert.ok(cutoff > at + 25_000)
+    tick(g, cutoff - 1)
+    assert.equal(g.queue.length, 0)
+    reject(() => play(g, 0, 'send', {text:'Seventh'}, cutoff - 1), 409)
+    tick(g, cutoff)
+    assert.equal(g.turn, 6)
+    assert.equal(g.phase, 'vote')
+    play(g, 0, 'vote', {target:bots(g)[0]}, cutoff)
+    verifyResult(g, g.loser)
+  }
 })
